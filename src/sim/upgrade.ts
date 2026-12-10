@@ -90,7 +90,9 @@ function* hardFork(ctx: UpgradeContext): Generator<UpgradeStep> {
   for (const [label, id] of [["104'", 'split-first'], ["105'", 'split-longer']] as const) {
     const small = upgradeMine(ctx, 'one', label);
     upgradeBroadcast(ctx, small.raw, 'block');
-    yield upgradeStep(ctx, id, 'N2 rejects the original chain, even when it has more work.',
+    yield upgradeStep(ctx, id, id === 'split-first'
+      ? 'N2 rejects the original chain even though both branches have equal work.'
+      : 'N2 rejects the original chain, even when it has more work.',
       { phase: 'split', block: small.view });
   }
   const next = upgradeMine(ctx, 'big', '105');

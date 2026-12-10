@@ -34,3 +34,6 @@ export * from './sim/journey.js';
 export * from './sim/versionbits.js';
 export * from './sim/relay.js';
 export * from './sim/upgrade.js';
+export * from './sim/difficulty.js';
+export * from './sim/clock.js';
+export * from './sim/difficulty-story.js';

@@ -7,8 +7,10 @@ import { SnapshotMap } from './immutable.js';
 import { checkRelay, rebuildMempool } from './mempool.js';
 import type { Mempool, MempoolEntry } from './mempool.js';
 import type { ChainParams } from './params.js';
-import { ALWAYS_ACTIVE, NEVER_ACTIVE } from './params.js';
-import { medianTimePast, nextState, signals } from './versionbits.js';
+import { ALWAYS_ACTIVE, NEVER_ACTIVE, difficultyInterval } from './params.js';
+import { nextState, signals } from './versionbits.js';
+import { parentMtp } from './clock.js';
+import { nextWorkRequired } from './difficulty.js';
 import type { DeploymentState } from './versionbits.js';
 import { reject } from './result.js';
 import type { Check, Rejection } from './result.js';
@@ -21,6 +23,7 @@ export type StoredBlock = Readonly<{
 }>;
 export type NodeState = Readonly<{
   params: ChainParams; blocks: ReadonlyMap<string, StoredBlock>; tipHash: string; mempool: Mempool;
+  clock: number | null;
 }>;
 export type BlockAccepted = Readonly<{
   ok: true; hash: string; tipChanged: boolean; dropped: readonly string[];
@@ -48,19 +51,18 @@ export function segwitStateForChild(node: NodeState, parentHash: string): Deploy
   if ((parent.height + 1) % deployment.period !== 0) return previous;
   // Only the first block of a period transitions, using its own branch's previous period.
   let ancestor: StoredBlock | undefined = parent;
-  const times: number[] = [];
   let count = 0;
-  for (let i = 0; ancestor && i < Math.max(11, deployment.period); i++) {
-    if (i < 11) times.push(ancestor.block.header.timestamp);
+  for (let i = 0; ancestor && i < deployment.period; i++) {
     if (previous === 'STARTED' && i < deployment.period
       && signals(ancestor.block.header.version, deployment.bit)) count++;
     ancestor = node.blocks.get(ancestor.parent);
   }
-  return nextState(previous, { count, previousMtp: medianTimePast(times.reverse()),
+  return nextState(previous, { count, previousMtp: parentMtp(node, parentHash),
     nextHeight: parent.height + 1 }, deployment);
 }
 
 function ownParams(params: ChainParams): ChainParams {
+  difficultyInterval(params);
   return Object.freeze({ ...params, segwit: Object.freeze({ ...params.segwit }) });
 }
 
@@ -70,6 +72,7 @@ export function upgradeNode(node: NodeState, params: ChainParams): NodeState {
 }
 
 export function createNode(params: ChainParams, genesisBytes: Uint8Array): NodeState {
+  difficultyInterval(params);
   const block = parseBlock(genesisBytes);
   if (params.ruleset === 'legacy' && block.transactions.some(hasWitness)) {
     throw new Error('Legacy software cannot decode witness data');
@@ -85,7 +88,7 @@ export function createNode(params: ChainParams, genesisBytes: Uint8Array): NodeS
   const genesis = Object.freeze({ hash, parent: parentHash(block), block, height: 0,
     totalWork: work(block), utxos: new UtxoSet(),
     txids: Object.freeze(block.transactions.map(txid)), segwit });
-  return Object.freeze({ params: ownParams(params), tipHash: hash,
+  return Object.freeze({ params: ownParams(params), tipHash: hash, clock: null,
     blocks: new SnapshotMap([[hash, genesis]]), mempool: new SnapshotMap<string, MempoolEntry>() });
 }
 
@@ -121,7 +124,10 @@ function connect(node: NodeState, block: Block): Readonly<{ node: NodeState; res
   if (!parent) return { node,
     result: reject('prev-blk-not-found', 'The parent is unknown; orphans are unsupported.') };
   const segwit = segwitStateForChild(node, parent.hash);
-  const checked = headerChecks(block, node.params, parent.height + 1, segwit === 'ACTIVE');
+  const checked = headerChecks(block, node.params, parent.height + 1, segwit === 'ACTIVE', {
+    bits: nextWorkRequired(node, parent.hash), mtp: parentMtp(node, parent.hash),
+    parentTime: parent.block.header.timestamp, clock: node.clock,
+  });
   if (!checked.ok) return { node, result: checked };
   const valid = checkBlockTransactions(block, parent.utxos, parent.height + 1,
     node.params, segwit === 'ACTIVE');

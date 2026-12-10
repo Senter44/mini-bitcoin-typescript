@@ -85,6 +85,18 @@ export function bitsToTarget(bits: number): bigint {
 
 export const MAINNET_POW_LIMIT = 0xffffn << 208n;
 
+/** Core GetCompact: discard low bytes, reserving the mantissa's high bit for the sign. */
+export function targetToBits(target: bigint): number {
+  if (target < 0n || target >= 1n << 256n) throw new RangeError('Target outside uint256');
+  if (target === 0n) return 0;
+  let size = Math.ceil(target.toString(2).length / 8);
+  let word = Number(size <= 3 ? target << BigInt(8 * (3 - size))
+    : target >> BigInt(8 * (size - 3)));
+  // Truncation is intentional; a set sign bit needs another exponent byte.
+  if (word & 0x00800000) { word >>>= 8; size++; }
+  return ((size << 24) | word) >>> 0;
+}
+
 export function checkProofOfWork(header: BlockHeader, powLimit = MAINNET_POW_LIMIT): boolean {
   try {
     const target = bitsToTarget(header.bits);

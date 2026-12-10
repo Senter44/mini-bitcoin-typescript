@@ -1,0 +1,17 @@
+.difficulty-chart { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.difficulty-chart li { min-width: 0; }
+.difficulty-chart p { margin: 0 0 .3rem; overflow-wrap: anywhere; }
+.difficulty-bar-row { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: .6rem; }
+.difficulty-bar-row > span { overflow-wrap: anywhere; }
+.difficulty-track { position: relative; min-height: 1rem; margin: .2rem 0; background: #8882; }
+.difficulty-fill { display: block; height: 100%; min-height: 1rem; }
+.difficulty-fill.real { background: #358d9d; }
+.difficulty-fill.header { background: #b27a34; }
+.difficulty-ten { position: absolute; left: 16.6667%; top: -.1rem; bottom: -.1rem; border-left: 2px solid; }
+.difficulty-checks { flex-wrap: wrap; }
+.difficulty-checks button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+#difficulty .seal, #difficulty .data-row code { overflow-wrap: anywhere; white-space: normal; }
+@media (max-width: 500px) {
+  .difficulty-bar-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+/* No animation or transitions: the chart also works unchanged with reduced motion. */

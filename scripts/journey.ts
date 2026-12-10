@@ -18,7 +18,8 @@ function printStep(step: JourneyStep): void {
     console.log(`    nonce ${block.nonce}; ${block.tries} tries; ${block.weight} WU`);
   }
   console.log(`  ${step.nodes.map(n => `${n.name} ${n.ok ? '✓' : '✗'} tip ${n.height}`).join(' | ')}`);
-  console.log(`  Bob: ${step.balances.bob} sat, ${step.confirmations} confirmations`);
+  console.log(`  Bob: ${step.balances.bob} sat, ${step.confirmations} ` +
+    `confirmation${step.confirmations === 1 ? '' : 's'}`);
   for (const node of step.nodes.filter(n => n.dropped.length > 0)) {
     console.log(`  ${node.name} reorg: dropped ${node.dropped.join(', ')}; added ${node.added.join(', ')}`);
     console.log(`    returned to mempool: ${node.returned.join(', ')}`);

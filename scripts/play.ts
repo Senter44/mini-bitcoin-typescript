@@ -3,6 +3,7 @@ import { mine, showGenesis, showKeys, showSign, showTx, tour } from './playgroun
 import { showSegwit } from './segwit.js';
 import { showJourney } from './journey.js';
 import { showUpgrade } from './upgrade.js';
+import { showDifficulty } from './difficulty.js';
 
 const HELP = `Commands (after "npm run play --"):
   tour                    everything below, in order (default)
@@ -13,10 +14,11 @@ const HELP = `Commands (after "npm run play --"):
   segwit                  witness IDs, weight, malleability and amount experiments
   journey                 follow a payment through wallets, nodes, mining and a reorg
   upgrade                 vote for new rules, heal a soft fork, split a hard fork
+  difficulty              adjust difficulty, compare clocks, and stop a time-warp attack
   mine [zero-bits]        mine a toy block (default 16; each extra bit doubles the time)`;
 
 const commands: Readonly<Record<string, (args: readonly string[]) => void>> = {
-  tour: () => { tour(); showUpgrade(); },
+  tour: () => { tour(); showUpgrade(); showDifficulty(); },
   keys: (args) => showKeys(args.length > 0 ? args.join(' ') : undefined),
   sign: (args) => showSign(args.length > 0 ? args.join(' ') : undefined),
   genesis: () => showGenesis(),
@@ -24,6 +26,7 @@ const commands: Readonly<Record<string, (args: readonly string[]) => void>> = {
   segwit: () => showSegwit(),
   journey: () => showJourney(),
   upgrade: () => showUpgrade(),
+  difficulty: () => showDifficulty(),
   mine: (args) => mine(args[0] ?? 16),
   help: () => console.log(HELP),
 };

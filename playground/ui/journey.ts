@@ -41,7 +41,8 @@ function stepView(step: JourneyStep): HTMLElement {
   return el('div', {}, el('p', { class: 'kicker' }, step.actor), el('h3', {}, step.summary),
     ...Object.entries(step.values).filter(([key]) => key !== 'milestone')
       .map(([key, value]) => dataRow(key, value)),
-    dataRow('Bob', `${step.balances.bob} sat · ${step.confirmations} confirmations`),
+    dataRow('Bob', `${step.balances.bob} sat · ${step.confirmations} ` +
+      `confirmation${step.confirmations === 1 ? '' : 's'}`),
     dataRow('Alice', `${step.balances.alice} sat`),
     ...payments, ...step.blocks.map(blockView), ...step.nodes.map(nodeStrip), cheatsView(step));
 }
@@ -68,17 +69,20 @@ function journeyController(ui: JourneyUI): void {
     ui.start.disabled = ui.back.disabled = ui.next.disabled = true;
     ui.progress.hidden = false;
     const generator = journeySteps();
+    let phase = '';
     const advance = (): void => {
       try {
         const pulled = generator.next();
         if (pulled.done) {
           position = steps.findIndex(s => s.id === 'bob');
-          ui.progress.hidden = true; ui.start.disabled = false; show(); return;
+          ui.progress.hidden = true; ui.start.disabled = false; show();
+          ui.status.textContent = `Setup complete. ${steps[position]!.summary}`; return;
         }
         const step = pulled.value;
         if (!step.id.startsWith('setup-') || step.values.milestone === 'true') steps.push(step);
         ui.progress.value = step.nodes[0]!.height;
-        ui.status.textContent = `${step.actor}: ${step.summary} ${step.values.progress ?? ''}`;
+        const nextPhase = step.id.startsWith('setup') ? 'setup' : step.id;
+        if (phase !== nextPhase) { phase = nextPhase; ui.status.textContent = step.summary; }
         ui.body.replaceChildren(stepView(step));
         // One generator pull per frame lets progress paint and keyboard events run during setup.
         requestAnimationFrame(advance);

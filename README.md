@@ -23,6 +23,7 @@
 | 7 | SegWit v0 parsing, hashes and verification | 13 BIP 143 vectors, two real blocks, all 89 spending inputs |
 | 8 | Simulated network: wallet, mempool, miner, node checks, reorg | BIP 143 signature reproduced, real coinbases' reward + fees, full journey test |
 | 9 | Soft and hard forks: BIP 9 voting, old vs new nodes, chain split | Core's version-bits rules, SegWit and Taproot activation heights, full upgrade test |
+| 10 | Difficulty and time: retargeting, timestamp rules, time-warp attack | Core's retarget formula and compact rounding, two real mainnet retargets, full difficulty story test |
 
 ## Finish line
 Public repo, milestones 1–5 green in CI, README with a diagram of "bytes → transaction → signature check",
@@ -39,7 +40,9 @@ links to your bitcoin-ecc pages for the math.
 
 ## Status
 
-Milestones 1-9 are implemented. The rule-upgrade simulation replays miner voting, SegWit activation,
+Milestones 1-10 are implemented. The difficulty simulation follows changing hashrate, bounded retargets,
+timestamp rules and a time-warp attack rejected by a second node with testnet4's BIP 94 fix.
+The rule-upgrade simulation replays miner voting, SegWit activation,
 an old miner's rejected theft, a healed soft fork, and a permanent larger-block chain split.
 The deterministic in-memory simulation builds and signs payments,
 relays raw bytes to three nodes, mines toy blocks, checks coins and rewards, and resolves forks by total work.
@@ -79,7 +82,7 @@ Witness address encoding/decoding
 supports versions 0-16; Taproot key tweaking is not implemented.
 Block parsing checks syntax and complete consumption;
 callers separately compare the computed merkle root and call `checkProofOfWork`.
-The proof-of-work check does not verify the chain's expected difficulty or retargets.
+The standalone proof-of-work check does not verify contextual difficulty; simulation nodes do.
 
 ## Play with it
 
@@ -95,6 +98,7 @@ npm run play -- tx 4                # picks 4-7: native, wrapped, P2WSH, and mix
 npm run play -- segwit              # txid/wtxid, witness mutation, weight and spent-amount demos
 npm run play -- journey             # one payment, three nodes, mining, a fork, and seven rejected cheats
 npm run play -- upgrade             # miner voting, SegWit activation, soft fork and permanent hard fork
+npm run play -- difficulty          # retargets, two clocks, miner departures and a time-warp attack
 npm run play -- mine 20             # mine a toy block; each extra zero bit doubles the time
 npm run repl                        # a Node prompt with every function loaded
 ```
@@ -110,6 +114,20 @@ It uses native keyboard-accessible buttons and respects the playground's reduced
 Alice pays Bob 300,000 sat at 7 sat/vB: fee 987 sat and change 699,013 sat.
 The 4,000 WU miner includes five payments and leaves the 1 sat/vB payment waiting.
 Regtest addresses start `bcrt1q`; difficulty is fixed at toy bits `0x2000ffff`, not mainnet difficulty.
+
+Experiment 09, **Keep ten minutes**, shares `difficultySteps()` with the CLI and tests.
+Start yields after each block; Back and Next compare nine periods, two clocks and two nodes.
+Bars show first-to-last average minutes within each period (15 gaps in a complete period), with a
+10-minute marker and a 60-minute display cap; printed values remain uncapped. Periods 0-8 cover blocks
+0-143; block 144 starts period 9 and shows the final retarget separately through the node difficulty.
+The five rule buttons probe a saved snapshot at tip 31, including identical future-block bytes accepted
+after advancing only the receiving clock. These probes never replace the story's nodes.
+
+This simulation uses 16-block periods, a 9,600-second timespan, and hashrate measured in tries per
+600 seconds. Retargets preserve Bitcoin's first-to-last off-by-one, compact truncation and 4× bounds.
+The honest miner uses `max(MTP + 1, clock)`; the warp miner alternates minimal timestamps with a
+future-limit timestamp at each period's end. The second node enforces BIP 94's boundary timestamp
+rule. Earlier experiments keep fixed difficulty and their original bytes.
 
 ### Simulation limits and next work
 
@@ -128,7 +146,14 @@ Its 8,000,000 WU cap permits 2,000,000 stripped bytes in this model, not BCH's f
 This intentionally replays 2016–2017 software. Today's Core buries SegWit at a fixed height.
 
 - No real peer-to-peer networking, orphan blocks, headers-first sync, or disk persistence.
-- No difficulty retargeting or timestamp validity rules; MTP is used only for deployment activation.
+- No testnet 20-minute minimum-difficulty exception or BIP 94's associated base-bits change.
+- No `PermittedDifficultyTransition` or headers presync.
+- No proposed mainnet time-warp fixes; mainnet has none today.
+- 16-block periods are noisy: one lucky period moves the next retarget a lot. In this run, doubling the
+  hashrate at block 16 raised difficulty (×1.00 → ×1.75 → ×2.27) but did not visibly speed up blocks.
+  Bitcoin's 2,016-block periods average most of that luck away.
+- No network-adjusted time: this model uses the node's own clock, as current Core does.
+- No payments, fees or miner economics in the difficulty story.
 - No locktime, sequence, or CSV rules.
 - No RBF, CPFP, package relay, ancestor fee rates, or unconfirmed mempool chains.
 - No mempool size limits, eviction, or fee estimation; selection is largest-first only.

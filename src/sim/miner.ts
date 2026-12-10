@@ -11,12 +11,15 @@ import { buildCoinbase } from './coinbase.js';
 import type { ChainParams } from './params.js';
 import { subsidy } from './params.js';
 import { blockVersion } from './versionbits.js';
+import { nextWorkRequired } from './difficulty.js';
+import { parentMtp } from './clock.js';
 
 export type FeeEntry = Readonly<{ id: string; weight: number; fee: bigint }>;
 export type BlockTemplate = Readonly<{
   params: ChainParams; height: number; parentHash: string; payoutScript: Uint8Array;
   transactions: readonly Transaction[]; fees: bigint;
   version?: number; witness?: boolean; extraOutputs?: readonly TxOutput[];
+  bits?: number; time?: number;
 }>;
 
 export function selectByFeeRate<T extends FeeEntry>(entries: readonly T[], capacityWeight: number) {
@@ -50,8 +53,8 @@ export function assembleBlock(template: BlockTemplate, extraNonce = 0): Block {
   return Object.freeze({ transactions, header: Object.freeze({ version: template.version ?? 0x20000000,
     previousBlockHash: hexToBytes(template.parentHash).reverse(),
     merkleRoot: merkleRoot(transactions.map(tx => hexToBytes(txid(tx)).reverse())),
-    timestamp: template.params.genesisTime + template.params.blockSpacing * template.height,
-    bits: template.params.bits, nonce: 0 }) });
+    timestamp: template.time ?? template.params.genesisTime + template.params.blockSpacing * template.height,
+    bits: template.bits ?? template.params.bits, nonce: 0 }) });
 }
 
 export function buildBlockTemplate(
@@ -67,6 +70,9 @@ export function buildBlockTemplate(
     return Object.freeze({ value: output.value, get scriptPubKey() { return script.slice(); } });
   }));
   const base: BlockTemplate = { params: node.params, height: tip(node).height + 1, parentHash: node.tipHash,
+    bits: nextWorkRequired(node, node.tipHash),
+    time: Math.max(parentMtp(node, node.tipHash) + 1,
+      node.params.genesisTime + node.params.blockSpacing * (tip(node).height + 1)),
     version: blockVersion(state, node.params.segwit.bit, options.signal ?? true),
     witness: state === 'ACTIVE', extraOutputs,
     get payoutScript() { return payout.slice(); }, transactions: Object.freeze([]), fees: 0n };

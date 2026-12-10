@@ -1,0 +1,295 @@
+{
+  "nodeVersion": "v24.16.0",
+  "difficultyMs": 623.5474,
+  "upgradeMs": 861.5219,
+  "journeyMs": 3098.9382000000005,
+  "averageDefinition": "First to last in the same period, 15 gaps; periods 0-8 cover blocks 0-143.",
+  "periods": [
+    {
+      "period": 0,
+      "first": 0,
+      "last": 15,
+      "count": 16,
+      "hashrate": 256,
+      "bits": 536936447,
+      "difficulty": 1,
+      "realMinutes": 7.993333333333334,
+      "headerMinutes": 7.993333333333334
+    },
+    {
+      "period": 1,
+      "first": 16,
+      "last": 31,
+      "count": 16,
+      "hashrate": 512,
+      "bits": 536920022,
+      "difficulty": 1.334453268173,
+      "realMinutes": 8.151111111111112,
+      "headerMinutes": 8.151111111111112
+    },
+    {
+      "period": 2,
+      "first": 32,
+      "last": 47,
+      "count": 16,
+      "hashrate": 512,
+      "bits": 536908440,
+      "difficulty": 1.746296098912,
+      "realMinutes": 8.20111111111111,
+      "headerMinutes": 8.20111111111111
+    },
+    {
+      "period": 3,
+      "first": 48,
+      "last": 63,
+      "count": 16,
+      "hashrate": 32,
+      "bits": 527480207,
+      "difficulty": 2.271296962801,
+      "realMinutes": 257.4922222222222,
+      "headerMinutes": 257.4922222222222
+    },
+    {
+      "period": 4,
+      "first": 64,
+      "last": 79,
+      "count": 16,
+      "hashrate": 32,
+      "bits": 536986326,
+      "difficulty": 0.567825393799,
+      "realMinutes": 48.223333333333336,
+      "headerMinutes": 48.223333333333336
+    },
+    {
+      "period": 5,
+      "first": 80,
+      "last": 95,
+      "count": 16,
+      "hashrate": 32,
+      "bits": 537332568,
+      "difficulty": 0.141956348449,
+      "realMinutes": 6.637777777777777,
+      "headerMinutes": 6.637777777777777
+    },
+    {
+      "period": 6,
+      "first": 96,
+      "last": 111,
+      "count": 16,
+      "hashrate": 32,
+      "bits": 537158196,
+      "difficulty": 0.228119213043,
+      "realMinutes": 18.36888888888889,
+      "headerMinutes": 26.36888888888889
+    },
+    {
+      "period": 7,
+      "first": 112,
+      "last": 127,
+      "count": 16,
+      "hashrate": 32,
+      "bits": 537581101,
+      "difficulty": 0.09227825269,
+      "realMinutes": 8.557777777777778,
+      "headerMinutes": 37.977777777777774
+    },
+    {
+      "period": 8,
+      "first": 128,
+      "last": 143,
+      "count": 16,
+      "hashrate": 32,
+      "bits": 539399480,
+      "difficulty": 0.025917831752,
+      "realMinutes": 2.493333333333333,
+      "headerMinutes": 40.675555555555555
+    }
+  ],
+  "retargets": [
+    {
+      "height": 16,
+      "span": 7194,
+      "clampedSpan": 7194,
+      "bits": 536920022,
+      "factor": 1.334453268173,
+      "capped": false
+    },
+    {
+      "height": 32,
+      "span": 7336,
+      "clampedSpan": 7336,
+      "bits": 536908440,
+      "factor": 1.308622894905,
+      "capped": false
+    },
+    {
+      "height": 48,
+      "span": 7381,
+      "clampedSpan": 7381,
+      "bits": 527480207,
+      "factor": 1.30063679591,
+      "capped": false
+    },
+    {
+      "height": 64,
+      "span": 231743,
+      "clampedSpan": 38400,
+      "bits": 536986326,
+      "factor": 0.250000507683,
+      "capped": false
+    },
+    {
+      "height": 80,
+      "span": 43401,
+      "clampedSpan": 38400,
+      "bits": 537332568,
+      "factor": 0.25,
+      "capped": false
+    },
+    {
+      "height": 96,
+      "span": 5974,
+      "clampedSpan": 5974,
+      "bits": 537158196,
+      "factor": 1.606967321535,
+      "capped": false
+    },
+    {
+      "height": 112,
+      "span": 23732,
+      "clampedSpan": 23732,
+      "bits": 537581101,
+      "factor": 0.404517670648,
+      "capped": false
+    },
+    {
+      "height": 128,
+      "span": 34180,
+      "clampedSpan": 34180,
+      "bits": 539399480,
+      "factor": 0.28086608705,
+      "capped": false
+    },
+    {
+      "height": 144,
+      "span": 36608,
+      "clampedSpan": 36608,
+      "bits": 545259519,
+      "factor": 0.301428830793,
+      "capped": true
+    }
+  ],
+  "hashes": {
+    "16": "003ea1e2d0ad3a516f811c743fcd42605321f91c3765489d13dc77364c2dcbe9",
+    "32": "00461a2335dfb45bc319bd241fbd6134f0977f239acd5382dbc39bcec997a6ab",
+    "64": "014ea7f04367bcc034af018c0b4246301c99d00c6e3534af204423bed81a6621",
+    "112": "00cfdff4ebe345ec7799ddc1d81bb168dd273296b0831a6e7fd6a93ea6e57b27",
+    "144": "381cfad0e0979e800f36b6b6c3cecde9cd3a3fee496b3592ae542bfc822c4999"
+  },
+  "nodes": [
+    {
+      "name": "N1",
+      "rules": "today's rules",
+      "height": 144,
+      "hash": "381cfad0e0979e800f36b6b6c3cecde9cd3a3fee496b3592ae542bfc822c4999",
+      "bits": 545259519,
+      "difficulty": 0.007812381722,
+      "ok": true,
+      "code": "accepted"
+    },
+    {
+      "name": "N2",
+      "rules": "with testnet4's fix",
+      "height": 111,
+      "hash": "03f585f5a84818ee2b53987929ba36089ad84b8c8626849e1a03a770190ad2b4",
+      "bits": 537158196,
+      "difficulty": 0.228119213043,
+      "ok": false,
+      "code": "prev-blk-not-found"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Use the previous bits",
+      "ok": false,
+      "code": "bad-diffbits",
+      "hash": "0021b7c20d1bd07a53eb1a601d270554b0f94cd79eab2d9d20e9f2de4fc59c97",
+      "unchanged": true
+    },
+    {
+      "name": "Exceed the proof-of-work limit",
+      "ok": false,
+      "code": "high-hash",
+      "hash": "5902b28b1b7b24a83ecf9bc7aea0fa833959090cb8ccc171586333bb266c5da7",
+      "unchanged": true
+    },
+    {
+      "name": "Time equals MTP",
+      "ok": false,
+      "code": "time-too-old",
+      "hash": "0061d692b6ea9019906c8d4195081edf3c546287c85a83e6a4cdfcf083b41bb5",
+      "unchanged": true
+    },
+    {
+      "name": "Time is 7201 seconds ahead",
+      "ok": false,
+      "code": "time-too-new",
+      "hash": "0058415e4c2de94ef3bd0d65f134e1783412cb94dd0da560096dc33ba16f4207",
+      "unchanged": true
+    },
+    {
+      "name": "Advance the clock one second",
+      "ok": true,
+      "code": "accepted",
+      "hash": "0058415e4c2de94ef3bd0d65f134e1783412cb94dd0da560096dc33ba16f4207",
+      "unchanged": true
+    }
+  ],
+  "boundary": {
+    "name": "N2",
+    "rules": "with testnet4's fix",
+    "height": 111,
+    "hash": "03f585f5a84818ee2b53987929ba36089ad84b8c8626849e1a03a770190ad2b4",
+    "bits": 537158196,
+    "difficulty": 0.228119213043,
+    "ok": false,
+    "code": "time-timewarp-attack"
+  },
+  "final": {
+    "height": 144,
+    "bits": 545259519,
+    "difficulty": 0.007812381722,
+    "clock": 1767578227,
+    "time": 1767548785,
+    "gapSeconds": 29442
+  },
+  "regression": {
+    "milestone8": true,
+    "milestone9": true
+  },
+  "js": [
+    {
+      "file": "index-BtslhD93.js",
+      "bytes": 185451,
+      "nodeGzipBytes": 73215
+    }
+  ],
+  "viteGzipKB": 73.58,
+  "validation": {
+    "tests": 1533,
+    "testFiles": 39,
+    "typecheck": "passed",
+    "testsResult": "passed",
+    "coverageResult": "passed",
+    "playgroundBuild": "passed",
+    "coverage": {
+      "statements": 99.3,
+      "branches": 98.46,
+      "functions": 100,
+      "lines": 99.69
+    },
+    "perFileThresholdsPassed": true,
+    "browserHashReplay": "passed",
+    "visualBrowserCheck": "not performed"
+  }
+}

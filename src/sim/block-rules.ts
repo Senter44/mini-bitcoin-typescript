@@ -8,6 +8,7 @@ import type { Transaction } from '../transaction.js';
 import { writeCompactSize } from '../writer.js';
 import { isCoinbase } from './coinbase.js';
 import type { ChainParams } from './params.js';
+import { MAX_FUTURE_BLOCK_TIME, MAX_TIMEWARP, difficultyInterval } from './params.js';
 import { reject } from './result.js';
 import type { Check } from './result.js';
 
@@ -32,10 +33,35 @@ function witnessChecks(block: Block, active: boolean): Check {
   return reject(code, `${checked.reason}.`);
 }
 
-export function headerChecks(block: Block, params: ChainParams, height: number, active: boolean): Check {
-  if (block.header.bits !== params.bits) return reject('bad-diffbits', 'The difficulty bits are incorrect.');
+type HeaderContext = Readonly<{ bits: number; mtp: number; parentTime: number; clock: number | null }>;
+
+function timeChecks(block: Block, params: ChainParams, height: number, ctx: HeaderContext): Check {
+  const time = block.header.timestamp;
+  // The equality rules differ: MTP <=, BIP 94 <, future >. Future rejection is never cached.
+  if (time <= ctx.mtp) return reject('time-too-old', 'Time must be later than the parent median.');
+  const periodStart = height % difficultyInterval(params) === 0;
+  if (params.enforceBip94 && periodStart && time < ctx.parentTime - MAX_TIMEWARP) {
+    return reject('time-timewarp-attack', 'The period starts too far behind its parent.');
+  }
+  if (ctx.clock !== null && time > ctx.clock + MAX_FUTURE_BLOCK_TIME) {
+    return reject('time-too-new', 'Time exceeds this node clock by more than two hours.');
+  }
+  return { ok: true };
+}
+
+export function headerChecks(
+  block: Block, params: ChainParams, height: number, active: boolean, ctx?: HeaderContext,
+): Check {
+  // Core checks proof of work against the block's OWN bits before the contextual expected bits.
   if (!checkProofOfWork(block.header, params.powLimit)) {
     return reject('high-hash', 'The hash exceeds target.');
+  }
+  if (block.header.bits !== (ctx?.bits ?? params.bits)) {
+    return reject('bad-diffbits', 'The difficulty bits are incorrect.');
+  }
+  if (ctx) {
+    const times = timeChecks(block, params, height, ctx);
+    if (!times.ok) return times;
   }
   if (!block.transactions.length) return reject('bad-cb-missing', 'The block has no coinbase.');
   const root = merkleRoot(block.transactions.map(tx => hexToBytes(txid(tx)).reverse()));
