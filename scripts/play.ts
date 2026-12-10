@@ -2,6 +2,7 @@
 import { mine, showGenesis, showKeys, showSign, showTx, tour } from './playground.js';
 import { showSegwit } from './segwit.js';
 import { showJourney } from './journey.js';
+import { showUpgrade } from './upgrade.js';
 
 const HELP = `Commands (after "npm run play --"):
   tour                    everything below, in order (default)
@@ -11,16 +12,18 @@ const HELP = `Commands (after "npm run play --"):
   tx [1..7]               verify historic and SegWit payments, then forge them
   segwit                  witness IDs, weight, malleability and amount experiments
   journey                 follow a payment through wallets, nodes, mining and a reorg
+  upgrade                 vote for new rules, heal a soft fork, split a hard fork
   mine [zero-bits]        mine a toy block (default 16; each extra bit doubles the time)`;
 
 const commands: Readonly<Record<string, (args: readonly string[]) => void>> = {
-  tour: () => tour(),
+  tour: () => { tour(); showUpgrade(); },
   keys: (args) => showKeys(args.length > 0 ? args.join(' ') : undefined),
   sign: (args) => showSign(args.length > 0 ? args.join(' ') : undefined),
   genesis: () => showGenesis(),
   tx: (args) => showTx(args[0] ?? 1),
   segwit: () => showSegwit(),
   journey: () => showJourney(),
+  upgrade: () => showUpgrade(),
   mine: (args) => mine(args[0] ?? 16),
   help: () => console.log(HELP),
 };

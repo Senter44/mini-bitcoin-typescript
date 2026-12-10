@@ -1,0 +1,17 @@
+#upgrade .vote-chart { display: grid; gap: .75rem; margin-block: 1rem; min-width: 0; }
+#upgrade .vote-row { display: grid; gap: .3rem; min-width: 0; font-size: .8rem; }
+#upgrade .vote-cells { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); position: relative; }
+#upgrade .vote-cell { border: 1px solid currentColor; text-align: center; font-size: .75rem; min-width: 0; }
+#upgrade .voting { background: #164b38; color: #fff; font-weight: bold; }
+#upgrade .vote-threshold {
+  position: absolute; left: 75%; top: -.2rem; bottom: -.2rem; border-left: 2px solid;
+}
+#upgrade .actions { flex-wrap: wrap; }
+#upgrade button { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+#upgrade .seal { white-space: normal; overflow-wrap: anywhere; }
+#upgrade p { overflow-wrap: anywhere; }
+#upgrade code { overflow-wrap: anywhere; }
+#upgrade progress { width: 100%; }
+@media (min-width: 700px) {
+  #upgrade .vote-row { grid-template-columns: 5rem minmax(0, 1fr) 12rem; align-items: center; gap: .75rem; }
+}

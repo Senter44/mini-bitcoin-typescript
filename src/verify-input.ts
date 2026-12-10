@@ -80,12 +80,14 @@ function checkWitness(tx: Transaction, index: number, script: Uint8Array, amount
   checkTemplate(code, args, sig => segwitSighash(tx, index, code, amount, sig.at(-1)!), true);
 }
 
-function checkSpend(tx: Transaction, index: number, prevout: TxOutput) {
+function checkSpend(tx: Transaction, index: number, prevout: TxOutput, witness: boolean) {
   const input = tx.inputs[index]!;
   let script = prevout.scriptPubKey;
   if (witnessProgram(script)) {
     if (input.scriptSig.length !== 0) throw new Error('Native witness scriptSig must be empty');
-    return checkWitness(tx, index, script, prevout.value);
+    // Before activation, these scripts are anyone-can-spend; ignore the witness stack entirely.
+    if (witness) checkWitness(tx, index, script, prevout.value);
+    return;
   }
   let stack = pushes(input.scriptSig);
   if (isP2SH(script)) {
@@ -97,7 +99,8 @@ function checkSpend(tx: Transaction, index: number, prevout: TxOutput) {
       if (!same(input.scriptSig, concat(new Uint8Array([redeem.length]), redeem))) {
         throw new Error('Wrapped witness scriptSig must be exactly one canonical redeemScript push');
       }
-      return checkWitness(tx, index, redeem, prevout.value);
+      if (witness) checkWitness(tx, index, redeem, prevout.value);
+      return;
     }
     script = redeem; stack = stack.slice(0, -1);
     if (!parseMultisig(script)) throw new Error('Unsupported legacy redeemScript template');
@@ -111,12 +114,14 @@ function failure(error: unknown): InputVerification {
 }
 
 /** Template verification only, not UTXO availability or a general script interpreter. */
-export function verifySpend(tx: Transaction, inputIndex: number, prevout: TxOutput): InputVerification {
+export function verifySpend(
+  tx: Transaction, inputIndex: number, prevout: TxOutput, options = { witness: true },
+): InputVerification {
   try {
     if (!Number.isInteger(inputIndex) || inputIndex < 0 || inputIndex >= tx.inputs.length) {
       throw new RangeError('Invalid input index');
     }
-    checkSpend(tx, inputIndex, prevout);
+    checkSpend(tx, inputIndex, prevout, options.witness);
     return { ok: true };
   } catch (error) { return failure(error); }
 }

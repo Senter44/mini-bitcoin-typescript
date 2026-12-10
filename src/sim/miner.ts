@@ -3,18 +3,20 @@ import type { Block } from '../block.js';
 import { hexToBytes } from '../bytes.js';
 import { hash256 } from '../hash.js';
 import { parseTransaction, serializeTransaction, txid } from '../transaction.js';
-import type { Transaction } from '../transaction.js';
+import type { Transaction, TxOutput } from '../transaction.js';
 import { concat, writeCompactSize } from '../writer.js';
-import { tip } from './chain.js';
+import { tip, segwitStateForChild } from './chain.js';
 import type { NodeState } from './chain.js';
 import { buildCoinbase } from './coinbase.js';
 import type { ChainParams } from './params.js';
 import { subsidy } from './params.js';
+import { blockVersion } from './versionbits.js';
 
 export type FeeEntry = Readonly<{ id: string; weight: number; fee: bigint }>;
 export type BlockTemplate = Readonly<{
   params: ChainParams; height: number; parentHash: string; payoutScript: Uint8Array;
   transactions: readonly Transaction[]; fees: bigint;
+  version?: number; witness?: boolean; extraOutputs?: readonly TxOutput[];
 }>;
 
 export function selectByFeeRate<T extends FeeEntry>(entries: readonly T[], capacityWeight: number) {
@@ -41,9 +43,11 @@ export function assembleBlock(template: BlockTemplate, extraNonce = 0): Block {
   const coinbase = buildCoinbase({ height: template.height,
     value: subsidy(template.height, template.params) + template.fees,
     payoutScript: template.payoutScript, extraNonce,
-    witnessCommitment: hash256(concat(root, new Uint8Array(32))) });
+    extraOutputs: template.extraOutputs ?? [],
+    ...(template.witness === false ? {}
+      : { witnessCommitment: hash256(concat(root, new Uint8Array(32))) }) });
   const transactions = Object.freeze([coinbase, ...template.transactions]);
-  return Object.freeze({ transactions, header: Object.freeze({ version: 0x20000000,
+  return Object.freeze({ transactions, header: Object.freeze({ version: template.version ?? 0x20000000,
     previousBlockHash: hexToBytes(template.parentHash).reverse(),
     merkleRoot: merkleRoot(transactions.map(tx => hexToBytes(txid(tx)).reverse())),
     timestamp: template.params.genesisTime + template.params.blockSpacing * template.height,
@@ -51,11 +55,20 @@ export function assembleBlock(template: BlockTemplate, extraNonce = 0): Block {
 }
 
 export function buildBlockTemplate(
-  node: NodeState, options: Readonly<{ payoutScript: Uint8Array; maxWeight?: number }>,
+  node: NodeState, options: Readonly<{
+    payoutScript: Uint8Array; maxWeight?: number; signal?: boolean; extraOutputs?: readonly TxOutput[];
+  }>,
 ): BlockTemplate {
   const limit = Math.min(options.maxWeight ?? node.params.maxBlockWeight, node.params.maxBlockWeight);
   const payout = options.payoutScript.slice();
+  const state = segwitStateForChild(node, node.tipHash);
+  const extraOutputs = Object.freeze((options.extraOutputs ?? []).map(output => {
+    const script = output.scriptPubKey.slice();
+    return Object.freeze({ value: output.value, get scriptPubKey() { return script.slice(); } });
+  }));
   const base: BlockTemplate = { params: node.params, height: tip(node).height + 1, parentHash: node.tipHash,
+    version: blockVersion(state, node.params.segwit.bit, options.signal ?? true),
+    witness: state === 'ACTIVE', extraOutputs,
     get payoutScript() { return payout.slice(); }, transactions: Object.freeze([]), fees: 0n };
   const overhead = blockWeight(assembleBlock(base));
   if (limit < overhead) throw new RangeError('Block cap cannot fit its header and coinbase');

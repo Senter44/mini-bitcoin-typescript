@@ -34,7 +34,7 @@ export function checkTransaction(tx: Transaction): Check {
 }
 
 export function checkSpends(
-  tx: Transaction, set: UtxoSet, height: number, params: ChainParams,
+  tx: Transaction, set: UtxoSet, height: number, params: ChainParams, witnessActive = true,
 ): Readonly<{ ok: true; fee: bigint }> | Rejection {
   let total = 0n;
   for (const input of tx.inputs) {
@@ -50,14 +50,14 @@ export function checkSpends(
   if (fee < 0n) return reject('bad-txns-in-belowout', 'Outputs exceed the value of the input coins.');
   for (let i = 0; i < tx.inputs.length; i++) {
     // Trap 5: values come only from this snapshot, and scripts are always verified without a cache.
-    const checked = verifySpend(tx, i, set.get(outpointKey(tx.inputs[i]!))!);
+    const checked = verifySpend(tx, i, set.get(outpointKey(tx.inputs[i]!))!, { witness: witnessActive });
     if (!checked.ok) return reject('script-verify-failed', `Input ${i} failed script verification.`);
   }
   return { ok: true, fee };
 }
 
 export function checkBlockTransactions(
-  block: Block, parentCoins: UtxoSet, height: number, params: ChainParams,
+  block: Block, parentCoins: UtxoSet, height: number, params: ChainParams, witnessActive = true,
 ): Readonly<{ ok: true; set: UtxoSet; fees: bigint }> | Rejection {
   const coinbase = block.transactions[0];
   if (!coinbase || !isCoinbase(coinbase)) return reject('bad-cb-missing', 'Coinbase must be first.');
@@ -76,7 +76,7 @@ export function checkBlockTransactions(
   let fees = 0n;
   for (const [order, tx] of block.transactions.entries()) {
     if (order !== 0) {
-      const checked = checkSpends(tx, set, height, params);
+      const checked = checkSpends(tx, set, height, params, witnessActive);
       if (!checked.ok) return checked;
       fees += checked.fee;
     }

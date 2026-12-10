@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   acceptBlock, acceptTransaction, parseBlock, serializeBlock, checkProofOfWork, tip, checkTransaction,
   checkBlockTransactions, encodeHeight, bytesToHex, UtxoSet, txid, SIM_PARAMS, MAX_MONEY,
-  signPayment, buildPayment, serializeTransaction,
+  signPayment, buildPayment, serializeTransaction, blockWeight,
 } from '../src/index.js';
 import type { Block, NodeState, Transaction } from '../src/index.js';
 import { fixture, parse } from './segwit-fixtures.js';
@@ -70,7 +70,12 @@ describe('block coin and resource rules', () => {
     [{ ...good, inputs: [...good.inputs, ...good.inputs] }]), 'bad-txns-inputs-duplicate'));
   it('output over MAX_MONEY', () => rejectBlock(baseBlock(node,
     [{ ...good, outputs: [{ ...good.outputs[0]!, value: MAX_MONEY + 1n }] }]), 'bad-txns-vout-toolarge'));
+  // Reviewer change: a cap below 4 × the stripped size is Core's bad-blk-length (checked first);
+  // one unit under the full weight leaves only the witness bytes over the limit.
   it('block over the weight limit', () => rejectBlock(base, 'bad-blk-weight', {
+    ...node, params: { ...node.params, maxBlockWeight: blockWeight(base) - 1 },
+  }));
+  it('block over the stripped length limit', () => rejectBlock(base, 'bad-blk-length', {
     ...node, params: { ...node.params, maxBlockWeight: 100 },
   }));
   it('bad signature', () => rejectBlock(baseBlock(node,

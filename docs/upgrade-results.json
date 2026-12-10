@@ -1,0 +1,380 @@
+{
+  "nodeVersion": "v24.16.0",
+  "upgradeMs": 1129.4891,
+  "journeyMs": 3709.0825,
+  "journeyBeforeMs": 3770.6153,
+  "js": [
+    {
+      "file": "index-D3Y_wY6X.js",
+      "bytes": 174100,
+      "nodeGzipBytes": 69536
+    }
+  ],
+  "viteGzipKB": 69.86,
+  "periods": [
+    {"period":0,"count":0,"state":"DEFINED","mined":16},
+    {"period":1,"count":8,"state":"STARTED","mined":16},
+    {"period":2,"count":11,"state":"STARTED","mined":16},
+    {"period":3,"count":12,"state":"STARTED","mined":16},
+    {"period":4,"count":12,"state":"LOCKED_IN","mined":16},
+    {"period":5,"count":0,"state":"ACTIVE","mined":16},
+    {"period":6,"count":0,"state":"ACTIVE","mined":10}
+  ],
+  "activationHeight": 80,
+  "payment": {
+    "txid": "21f5c44bedf84b39d015542b1d49a6da1a011426095f5c653f97bcff24164a69",
+    "wtxid": "b37d11322b2cc94a1a59b2def7b69d87617a0c83b7191f45fd3554ce3123a36b",
+    "legacyTxid": "21f5c44bedf84b39d015542b1d49a6da1a011426095f5c653f97bcff24164a69",
+    "legacyWtxid": "21f5c44bedf84b39d015542b1d49a6da1a011426095f5c653f97bcff24164a69",
+    "bytes": 223,
+    "strippedBytes": 113,
+    "fee": "282",
+    "change": "4998999718"
+  },
+  "hashes": {
+    "1": "009734316d8552fa7001f2686135d0793cb06735502f42894f166c378e706781",
+    "2": "005e1cbd3ab96ff4759d19dfeedc9269928d0f95c0f0c204bd980268218ecd11",
+    "3": "0029c89f4ef06acb58639f6aa541acf6f83dfe59377643ecc2e5ba1b0108210a",
+    "4": "004a08f9f9fa61074daa4cf03179a602d39c6db1e4c6db59e1d3e32a28a8e1ce",
+    "5": "00b066543f5cbd17697fb69f793790c41c6a2205aba26fd39e51363a423a866d",
+    "6": "00c8b36b1fe2d8b20a0c2526eeabfbd5e0c0b83cdd23f5b07ec1e196bb66bd5f",
+    "7": "00fcc2e05a13fdc9ecb511bfb5728c093201093e6bec4e4356c77c099e8795fc",
+    "8": "0056289514f3fe4b31d1d7de54c2b3d0238da1f11c488a1936183c1aabb2d27c",
+    "9": "0025e833fe3b884ad250fed921a67f314e7c5a5552d54a182eda41fc00f7ab16",
+    "10": "006526a577923a3121e2455314efc9fc85fcbd365bb7af3ae94fff2c9a24fa53",
+    "11": "001c9d9e3354749a82e9196b8b95657c1f77b0d6ed0f06755a4044670939965b",
+    "12": "00bb6bf6e7118d41c40928d82ab64e40b592ac5f7c195e2e12603606ad2e7b90",
+    "13": "0027b66f33981a47d158aa8f0486e42f6239c1ae6cc6c0cc0aebeada24e1eb65",
+    "14": "00c4b6ddc0c3c1e447c41efb1235308106252e065f75cdc2887a542ca7f52562",
+    "15": "00aad7d8886f0ed05c4c2c9213a0217bd8a33dff05d48ac5ee5a509b8ddf21f9",
+    "16": "0086968dcff912448d03605adc78d98c17fafe3598fa059b7ff8daa0df8a7c7f",
+    "17": "0095782148c2ba67f7f71a6ba664bc46a87ee40ab638c139accea574c09af365",
+    "18": "006e977f8b8e4f7538bba3d14b9e47bdbd0d4a925e5e7a19ec77e3a68b6b1fcb",
+    "19": "0042934202a27127390da50ca1a659f3b73098fdab0d68c76204c4a5d9f02917",
+    "20": "000c885d21dd1dc4b986e370461aa6d2052d6b5677c6e0ffd177c629bc749538",
+    "21": "003556f510240395a46271a2761a9bcae18e5c1902d1af8626cd66e6d5588095",
+    "22": "0051622ff4fbc46d3e9dd12462684f81cf1512dbfff71fd63d10b3930162eb68",
+    "23": "00179f3bf48c7efae5f420e179e4ba49e1964172aa6a99a1a668cd805aea1b60",
+    "24": "0038d44de6c3a4beed8f4534bdbd4e7578b2003e865f01c38da1d8e58498b4ae",
+    "25": "0029c53506f23058fa5d3ad20b84a80bb027d6fcca6ca8810983b5426cf3d220",
+    "26": "00ceb1ee9299e6df54c1e6a85082f6714e8cadc81382bad28006a04bb9b678fa",
+    "27": "00f8b361cdcbbd92fce96a1e5938d05bee7abaec3df1aec26bf6fd3b1497d2e1",
+    "28": "00609f6868c77496547d9e587ac414a442583390a1dc86b49494a38fc6458fce",
+    "29": "003c9daa11115d725180eb3d49fcb86fd3da9cf9ec0a766cf61303d8fbe118b1",
+    "30": "00127ae96eb7d997296f14cf9bfc9dfb4d3ddf0f334073e61f2e8340543c10cd",
+    "31": "003600be8db31d4749c55906d355f5283bcd08cc377936ab4902d10993df8193",
+    "32": "00b0330f4ab063371d6f6a6b2863817537186d9fec0460dc7a17f472c7b0c3ec",
+    "33": "00ef6f3ff14c6567d0e2ee3f21def89b016bddf3fc5c471dd825236017b4c016",
+    "34": "00073d8952fd377a1104fa6d3f735db3c6420422ba4640f833824097d3b40be5",
+    "35": "00a559e6fecfbb2c2ff061011e8f92dbbc05cfb1be4465c3d333c3836079cad5",
+    "36": "006a26138cb0870ad4802be65978d4d14579fe8cf81c2c42239469e54400c8ba",
+    "37": "0034a81e72aa272408102a47711743b6fdbbe405d8d198987968e56a6b4b4b47",
+    "38": "00b76a55f1f277f147dd0a5a69e314880a1b5a8eaac8f6e9b65a5d0eca8ba399",
+    "39": "002680ce9a28fd45f654fbe92fa5128e0bb7ec1d9a8d3a5b6edd7e66569630d6",
+    "40": "0039135505ea3247f0b9be3dee4b98fc2f013e25a80f901ffd067ab8d50ab138",
+    "41": "0041c2d1647f43cdb34d3a3621dfc8c334f9b6483029ad0fc044a8287b5d4a20",
+    "42": "009b4a7c2d9fe0933b6719d83488e3787b9989dc960426cb627cad2a63e3ba56",
+    "43": "00707ee663dd0685b479bdd86f59eb15bae67977d3e87619cc6186c94c10c17c",
+    "44": "001e1bdb7eb6c78d2779647d451b6901b5ecdb56bb73509d846a7b6f2b0004b9",
+    "45": "00a8bb25802908c38abd3514902b12cc39b3b66cf71f79fe3db2643eb90be76e",
+    "46": "0048124d3bb4a6ec9ef8026787ff18c6186f36d7d3cece9afa7d7eebc3e9aca7",
+    "47": "00c2c9b0aefd3cac8b83a7c08ccd1af95e9ad8e888fb36228d5ef2887bf463a3",
+    "48": "00d2e78a61503d23878981ac4354deddaf2bbaf4732b4a3e6b725398ead0abe4",
+    "49": "0022595f6a9b2450e8e8f740ba2d9cf7439954e3065e9fa8c87731d64343e27b",
+    "50": "00302f5de0410e310304e4bd5624cad611d3ded15c6b1270899d6958bbfd0785",
+    "51": "007976d2e3534757717bb54e01b9a8d3c97ac0dd6379f5cd379977e0051cc85d",
+    "52": "0077f4c7ed60c4197b3507d2c716bb7f6ded1dc8311ba2e35e728322c314cafa",
+    "53": "00dfb5b2448ee8fbcaa061dc3ecc004dfe9c58dfa233ba6de98112f170a1ce5d",
+    "54": "006c97054cd6515ed9ac87e4a6278df9e0713cdcef8db53e41f16abeb2ba9fc7",
+    "55": "008c8dd07566f9f8227020332dc0411bb051135a47338ea2f2af4cf7e8bf2848",
+    "56": "0026235eae1d12c0332e5d8bf7924419bc165e01781d2cae225c68eab6424534",
+    "57": "0059fe568fa2d186032dc12ee666df6ac66a9caa0f9e44b275977fc12909e23c",
+    "58": "00ffa227fbc0e9a8e1e2852c18f8b097bf19ca2135dfff1d2f7810096f538f2e",
+    "59": "00933559559e6498b0180e77716372295a6a1cbe6ef32188debd081746268ec0",
+    "60": "0029726add27dfcdee7d8d8f0ffd0bd5a79b970543b9fe76bdf565dbab4c8beb",
+    "61": "00e4c4a12334af591ac325bb480863da684c423fc0e400af342a64d0520eb400",
+    "62": "00d765ebca86853734e82b14caff769a06d7f4a983d781f8a47206a06bb2534c",
+    "63": "0091981edfbf355938946b69bdcb6735e678f1fb4df3f718980c4c39cb014826",
+    "64": "00033de70c99d9d958571e1387f362ac0c10e66f59739046ac784962a2f5b392",
+    "65": "00fc21689bd9eb990926b36b09da2971f224f70958b28ed2cd7e49af8c6175de",
+    "66": "00983235d3d0c01197725174bae31c609d8640c7e6e002c678bc3eba72105cb0",
+    "67": "00b4bc8729f3df6ed01aa4e619f17728acba138969d7d196d8e86e7f5dab2751",
+    "68": "00dd3ef5d785a296575a23e5f04393ffc6e85021758902e1d0abd27734d115c3",
+    "69": "00d44fe8ed2fa61bf48b0fda72d5316b055f007db85a5fe54286e6649d018adf",
+    "70": "0051af62766e58a67e29369b70179df7b92983294340478c8cbd5f3ba92991bb",
+    "71": "0059f4e3d9fd0af80ccfec57a9db40fc99a2001bd1872a17d73e1dfe9a761a28",
+    "72": "00f9553add0db6cabf8369029c46156b74dc18327748c094ab0be90aad61a1f8",
+    "73": "00825ce610669a011919067dac8b235457372a519d89455d64f51079fb4bd5b9",
+    "74": "004ad5f1b8a671ab7b1bf9064bcd5b2ca72ee3bcff11cd9890482099c94e36c2",
+    "75": "00d6451e56d8d802509b246210c8b96e33da75d85770cd849708d22fdef8399c",
+    "76": "003cae3864e79846ab2ac2b06672e98e11cc74acd93c7494cf8d6e4c8f98bb46",
+    "77": "00fd6464754104cc486a090530ccab941d3e2c3ab4ed75dd9df62a3a90225569",
+    "78": "006b246fcc6890d170881466804b2a554633d7f08b43110c1aed9a677ce95412",
+    "79": "00d75d89b659e569f13a3f90c26df5c4642aaf9bbdba0f5bb40ea4f3eac42d5d",
+    "80": "0027fc52db131a1e696c51ca9c9f0255bc9962a093f54ff3b04be8b02c203f30",
+    "81": "0062a3a14a0187abc51c0ae062f5715fb87559df0c5583d07d9c626d61d6ee8b",
+    "82": "00c3051a709a266a1718b3e79235d3d60301745ffefe3b99466a242643df3f76",
+    "83": "0027a76e56886deb3d56507bdbcb154c7dc0c715ee474477cabc1d81a7594ca6",
+    "84": "00f5fef14b74cec6464c2ecb48e1306ff461ad366dc76c90d7e91a4a3ae21084",
+    "85": "009b7b84e4de9cea14c4cd9ee2178e7f64994586ffaad6189c09e74e751b0b3d",
+    "86": "002360566db4a832e84a5bd8da674a84f20e38f23587d5958ef8fbb1ef085f27",
+    "87": "00f0e2a56fef42b26959256968ca40ac29a9a10269908e2ff4ad4ae6fa6070a9",
+    "88": "00492246adffdd4eb3eb6712d7f9e399eb7f0eaf4079e8f6974e37dc4a603273",
+    "89": "00cfe306b6878667af6033513fc4fe2ab1f3d725f963c160c3ccb9b0e9d431ea",
+    "90": "00740023db00778e9d3060904acf1051c9ba55690ab30e64d6ae13ed34938d00",
+    "91": "005a601f79d4b9a2b2fd6bb0dcdc8616fa754759ab6352aff0badc9677ea684e",
+    "92": "002e4e6f6cfd23496042951c14e9c2f55f81b1c93a2f9442e685ee117668e412",
+    "93": "003ec7c8c71973e1db030588b5b9634a8bd05e87634066bc813bce4516b754d2",
+    "94": "009d91fbcb3c74249c7d1bcb69d72c4588b80fda73dda4361a52fcc9c880b5ea",
+    "95": "001b826c5dce6330eac1f3515b7790f7910e2fee2159a8bbe7413d0e3a7d4062",
+    "96": "00c0fd9c5e6f239e6747354a25a89a4282a1664a85bc51fb58d387d2ee177054",
+    "97": "003daddea9a731b74c931e980b920ec1b4570407a3160c70d9b0ecc3f9aa366a",
+    "98": "0062a4029e26b247d7512483d3f04ba39c484a12fd1c6dd713cfb7e9abce321f",
+    "99": "00a3c52ff0674674a1339a6e5d55480b1a9a87bd1b21274fcece8c803ab14872",
+    "100": "00dfb2a2b1b4cdc89a65220606327d7e564ee32121e61d4982b346273d36f537",
+    "101": "0091a306655c18736c9de168516b83f8d235b1fb6f3ab0003c191213283a6e55",
+    "102": "00c14600c33ad03b4d3485675247fc394e25ce1159a68b47c4e947e50d48d8a8",
+    "104": "00e9b11f0aa8b8108cf871f2ebc5c076908f173d66ce6bffab789e553306c3d0",
+    "105": "00ae86da914befbf2b5f3531cc0982feb87ad9f6a3c635a93d77f2e2d2156f0a",
+    "102'": "009669a19b231adf88f89c3673d89a4097af82354aa074f817d18cc43c836fed",
+    "103'": "00a18cbfb86435d4da1a0257adc85f56013788fe44aa9da689e8aaad765dd3c9",
+    "104'": "00963de236357d1eae494f20fca32d78b6a53b163f3b2ffb49b0e78cc0c7b4d0",
+    "105'": "00301a03af935191bf59229950a7136b2f57c388158743e0ede07248d6a9cc78"
+  },
+  "forkBlocks": [
+    {
+      "label": "102",
+      "hash": "00c14600c33ad03b4d3485675247fc394e25ce1159a68b47c4e947e50d48d8a8",
+      "height": 102,
+      "nonce": 444,
+      "tries": 445,
+      "bytes": 258,
+      "strippedBytes": 258,
+      "weight": 1032,
+      "miner": "two"
+    },
+    {
+      "label": "102'",
+      "hash": "009669a19b231adf88f89c3673d89a4097af82354aa074f817d18cc43c836fed",
+      "height": 102,
+      "nonce": 17,
+      "tries": 18,
+      "bytes": 253,
+      "strippedBytes": 217,
+      "weight": 904,
+      "miner": "one"
+    },
+    {
+      "label": "103'",
+      "hash": "00a18cbfb86435d4da1a0257adc85f56013788fe44aa9da689e8aaad765dd3c9",
+      "height": 103,
+      "nonce": 411,
+      "tries": 412,
+      "bytes": 253,
+      "strippedBytes": 217,
+      "weight": 904,
+      "miner": "one"
+    },
+    {
+      "label": "104",
+      "hash": "00e9b11f0aa8b8108cf871f2ebc5c076908f173d66ce6bffab789e553306c3d0",
+      "height": 104,
+      "nonce": 47,
+      "tries": 48,
+      "bytes": 1000267,
+      "strippedBytes": 1000231,
+      "weight": 4000960,
+      "miner": "big"
+    },
+    {
+      "label": "104'",
+      "hash": "00963de236357d1eae494f20fca32d78b6a53b163f3b2ffb49b0e78cc0c7b4d0",
+      "height": 104,
+      "nonce": 4,
+      "tries": 5,
+      "bytes": 253,
+      "strippedBytes": 217,
+      "weight": 904,
+      "miner": "one"
+    },
+    {
+      "label": "105'",
+      "hash": "00301a03af935191bf59229950a7136b2f57c388158743e0ede07248d6a9cc78",
+      "height": 105,
+      "nonce": 141,
+      "tries": 142,
+      "bytes": 253,
+      "strippedBytes": 217,
+      "weight": 904,
+      "miner": "one"
+    },
+    {
+      "label": "105",
+      "hash": "00ae86da914befbf2b5f3531cc0982feb87ad9f6a3c635a93d77f2e2d2156f0a",
+      "height": 105,
+      "nonce": 3,
+      "tries": 4,
+      "bytes": 253,
+      "strippedBytes": 217,
+      "weight": 904,
+      "miner": "big"
+    }
+  ],
+  "final": [
+    {
+      "name": "N1",
+      "ruleset": "segwit",
+      "state": "ACTIVE",
+      "height": 105,
+      "hash": "00301a03af935191bf59229950a7136b2f57c388158743e0ede07248d6a9cc78",
+      "ok": true,
+      "code": "accepted",
+      "bob": "1000000",
+      "confirmations": 5,
+      "mempool": 0,
+      "dropped": 0,
+      "added": 0,
+      "returned": 0,
+      "blocks": [
+        {
+          "height": 100,
+          "hash": "00dfb2a2b1b4cdc89a65220606327d7e564ee32121e61d4982b346273d36f537"
+        },
+        {
+          "height": 101,
+          "hash": "0091a306655c18736c9de168516b83f8d235b1fb6f3ab0003c191213283a6e55"
+        },
+        {
+          "height": 102,
+          "hash": "009669a19b231adf88f89c3673d89a4097af82354aa074f817d18cc43c836fed"
+        },
+        {
+          "height": 103,
+          "hash": "00a18cbfb86435d4da1a0257adc85f56013788fe44aa9da689e8aaad765dd3c9"
+        },
+        {
+          "height": 104,
+          "hash": "00963de236357d1eae494f20fca32d78b6a53b163f3b2ffb49b0e78cc0c7b4d0"
+        },
+        {
+          "height": 105,
+          "hash": "00301a03af935191bf59229950a7136b2f57c388158743e0ede07248d6a9cc78"
+        }
+      ]
+    },
+    {
+      "name": "N2",
+      "ruleset": "segwit",
+      "state": "ACTIVE",
+      "height": 105,
+      "hash": "00ae86da914befbf2b5f3531cc0982feb87ad9f6a3c635a93d77f2e2d2156f0a",
+      "ok": true,
+      "code": "accepted",
+      "bob": "1000000",
+      "confirmations": 5,
+      "mempool": 0,
+      "dropped": 0,
+      "added": 0,
+      "returned": 0,
+      "blocks": [
+        {
+          "height": 100,
+          "hash": "00dfb2a2b1b4cdc89a65220606327d7e564ee32121e61d4982b346273d36f537"
+        },
+        {
+          "height": 101,
+          "hash": "0091a306655c18736c9de168516b83f8d235b1fb6f3ab0003c191213283a6e55"
+        },
+        {
+          "height": 102,
+          "hash": "009669a19b231adf88f89c3673d89a4097af82354aa074f817d18cc43c836fed"
+        },
+        {
+          "height": 103,
+          "hash": "00a18cbfb86435d4da1a0257adc85f56013788fe44aa9da689e8aaad765dd3c9"
+        },
+        {
+          "height": 104,
+          "hash": "00e9b11f0aa8b8108cf871f2ebc5c076908f173d66ce6bffab789e553306c3d0"
+        },
+        {
+          "height": 105,
+          "hash": "00ae86da914befbf2b5f3531cc0982feb87ad9f6a3c635a93d77f2e2d2156f0a"
+        }
+      ]
+    },
+    {
+      "name": "N3",
+      "ruleset": "legacy",
+      "state": null,
+      "height": 105,
+      "hash": "00301a03af935191bf59229950a7136b2f57c388158743e0ede07248d6a9cc78",
+      "ok": true,
+      "code": "accepted",
+      "bob": "1000000",
+      "confirmations": 5,
+      "mempool": 0,
+      "dropped": 0,
+      "added": 0,
+      "returned": 0,
+      "blocks": [
+        {
+          "height": 100,
+          "hash": "00dfb2a2b1b4cdc89a65220606327d7e564ee32121e61d4982b346273d36f537"
+        },
+        {
+          "height": 101,
+          "hash": "0091a306655c18736c9de168516b83f8d235b1fb6f3ab0003c191213283a6e55"
+        },
+        {
+          "height": 102,
+          "hash": "009669a19b231adf88f89c3673d89a4097af82354aa074f817d18cc43c836fed"
+        },
+        {
+          "height": 103,
+          "hash": "00a18cbfb86435d4da1a0257adc85f56013788fe44aa9da689e8aaad765dd3c9"
+        },
+        {
+          "height": 104,
+          "hash": "00963de236357d1eae494f20fca32d78b6a53b163f3b2ffb49b0e78cc0c7b4d0"
+        },
+        {
+          "height": 105,
+          "hash": "00301a03af935191bf59229950a7136b2f57c388158743e0ede07248d6a9cc78"
+        }
+      ]
+    }
+  ],
+  "cheats": [
+    {
+      "name": "Witness block before activation",
+      "target": "N1 at 60",
+      "code": "unexpected-witness",
+      "unchanged": true
+    },
+    {
+      "name": "Witness payment before activation",
+      "target": "N1 at 60",
+      "code": "no-witness-yet",
+      "unchanged": true
+    },
+    {
+      "name": "Steal through new software",
+      "target": "N1",
+      "code": "script-verify-failed",
+      "unchanged": true
+    },
+    {
+      "name": "Steal through old software",
+      "target": "N3",
+      "code": "bad-txns-nonstandard-inputs",
+      "unchanged": true
+    },
+    {
+      "name": "Send witness bytes to old software",
+      "target": "N3",
+      "code": "decode-failed",
+      "unchanged": true
+    }
+  ]
+}

@@ -22,6 +22,7 @@
 | 6 | Addresses, WIF and offline playground | Core's 70 valid/70 invalid key vectors, BIP 173/350, mainnet outputs |
 | 7 | SegWit v0 parsing, hashes and verification | 13 BIP 143 vectors, two real blocks, all 89 spending inputs |
 | 8 | Simulated network: wallet, mempool, miner, node checks, reorg | BIP 143 signature reproduced, real coinbases' reward + fees, full journey test |
+| 9 | Soft and hard forks: BIP 9 voting, old vs new nodes, chain split | Core's version-bits rules, SegWit and Taproot activation heights, full upgrade test |
 
 ## Finish line
 Public repo, milestones 1–5 green in CI, README with a diagram of "bytes → transaction → signature check",
@@ -38,7 +39,9 @@ links to your bitcoin-ecc pages for the math.
 
 ## Status
 
-Milestones 1-8 are implemented. The deterministic in-memory simulation builds and signs payments,
+Milestones 1-9 are implemented. The rule-upgrade simulation replays miner voting, SegWit activation,
+an old miner's rejected theft, a healed soft fork, and a permanent larger-block chain split.
+The deterministic in-memory simulation builds and signs payments,
 relays raw bytes to three nodes, mines toy blocks, checks coins and rewards, and resolves forks by total work.
 SegWit v0 adds witness serialization, txid/wtxid,
 weight and virtual size, BIP 143 amount-aware signatures, and block witness commitments.
@@ -91,6 +94,7 @@ npm run play -- tx 1                # Satoshi -> Hal Finney: verify, then try to
 npm run play -- tx 4                # picks 4-7: native, wrapped, P2WSH, and mixed 2017 spends
 npm run play -- segwit              # txid/wtxid, witness mutation, weight and spent-amount demos
 npm run play -- journey             # one payment, three nodes, mining, a fork, and seven rejected cheats
+npm run play -- upgrade             # miner voting, SegWit activation, soft fork and permanent hard fork
 npm run play -- mine 20             # mine a toy block; each extra zero bit doubles the time
 npm run repl                        # a Node prompt with every function loaded
 ```
@@ -109,13 +113,32 @@ Regtest addresses start `bcrt1q`; difficulty is fixed at toy bits `0x2000ffff`, 
 
 ### Simulation limits and next work
 
+Experiment 08, **Upgrade the rules**, shares `upgradeSteps()` with the CLI and tests.
+Start yields after each mined block; Back and Next show voting windows, node decisions, witness bytes,
+and the last six blocks during the healed and permanent splits. Five buttons reveal measured cheat rejections.
+The live region announces step changes and completion, rather than every mining frame.
+The seven-row chart labels miners with text; its line marks the threshold of 12 votes.
+
+The teaching period is 16 blocks, keeping regtest's 75% ratio: 12/16 = 108/144.
+Counts are 0, 8, 11, 12, 12, 0, 0 across periods 0–6 (the final period is incomplete).
+Lock-in starts at 64, enforcement at 80; ACTIVE miners stop signalling.
+The state machine follows Core's lock-in-before-timeout order, rather than BIP 9's original timeout-first text.
+Old nodes receive stripped bytes and follow the stronger valid chain; N2's fork-height rule prevents reunion.
+Its 8,000,000 WU cap permits 2,000,000 stripped bytes in this model, not BCH's full historical 8 MB capacity.
+This intentionally replays 2016–2017 software. Today's Core buries SegWit at a fixed height.
+
 - No real peer-to-peer networking, orphan blocks, headers-first sync, or disk persistence.
-- No difficulty retargeting or timestamp rules (median time past and the future limit).
+- No difficulty retargeting or timestamp validity rules; MTP is used only for deployment activation.
 - No locktime, sequence, or CSV rules.
 - No RBF, CPFP, package relay, ancestor fee rates, or unconfirmed mempool chains.
 - No mempool size limits, eviction, or fee estimation; selection is largest-first only.
 - No sigop limits or scripts beyond the templates supported by `verifySpend`.
-- Soft-fork activation is milestone 9; Taproot is not implemented.
+- No BIP 148 (UASF) or BIP 91; the scenario shows only miner voting.
+- No old-node warnings about unknown version bits.
+- No Taproot scripts; only its deployment numbers are tested.
+- No replay protection (SIGHASH_FORKID) or other Bitcoin Cash rules beyond the modelled fork-block size
+  and larger limit. Bob's coin exists on both branches; replay-safe spending is not simulated.
+- No buried-deployment implementation; the simulation deliberately counts votes.
 
 Simulation rejection `decode-failed` additionally identifies malformed wire bytes.
 The lower-level parsers and signature verifier remain separate from contextual simulation validation.

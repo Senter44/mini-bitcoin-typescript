@@ -1,4 +1,4 @@
-import type { Transaction, TxInput } from '../transaction.js';
+import type { Transaction, TxInput, TxOutput } from '../transaction.js';
 import { parseTransaction, serializeTransaction } from '../transaction.js';
 import { concat, writeU32LE } from '../writer.js';
 
@@ -23,19 +23,23 @@ export function isCoinbase(tx: Transaction): boolean {
 }
 
 export type CoinbaseOptions = Readonly<{
-  height: number; value: bigint; payoutScript: Uint8Array; extraNonce: number; witnessCommitment: Uint8Array;
+  height: number; value: bigint; payoutScript: Uint8Array; extraNonce: number;
+  witnessCommitment?: Uint8Array; extraOutputs?: readonly TxOutput[];
 }>;
 
 export function buildCoinbase(options: CoinbaseOptions): Transaction {
   const { height, value, payoutScript, extraNonce, witnessCommitment } = options;
-  if (witnessCommitment.length !== 32) throw new RangeError('Commitment must be 32 bytes');
+  if (witnessCommitment && witnessCommitment.length !== 32) {
+    throw new RangeError('Commitment must be 32 bytes');
+  }
+  const commitment = witnessCommitment ? [{ value: 0n,
+    scriptPubKey: concat(new Uint8Array([0x6a, 0x24, 0xaa, 0x21, 0xa9, 0xed]), witnessCommitment) }] : [];
   const tx: Transaction = {
     version: 2, locktime: 0,
     inputs: [{ prevTxid: new Uint8Array(32), vout: 0xffffffff, sequence: 0xffffffff,
       scriptSig: concat(encodeHeight(height), new Uint8Array([4]), writeU32LE(extraNonce)),
-      witness: [new Uint8Array(32)] }],
-    outputs: [{ value, scriptPubKey: payoutScript }, { value: 0n,
-      scriptPubKey: concat(new Uint8Array([0x6a, 0x24, 0xaa, 0x21, 0xa9, 0xed]), witnessCommitment) }],
+      witness: witnessCommitment ? [new Uint8Array(32)] : [] }],
+    outputs: [{ value, scriptPubKey: payoutScript }, ...(options.extraOutputs ?? []), ...commitment],
   };
   return parseTransaction(serializeTransaction(tx)).tx;
 }

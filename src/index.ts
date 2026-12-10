@@ -31,3 +31,6 @@ export * from './sim/genesis.js';
 export * from './sim/result.js';
 export * from './sim/immutable.js';
 export * from './sim/journey.js';
+export * from './sim/versionbits.js';
+export * from './sim/relay.js';
+export * from './sim/upgrade.js';
