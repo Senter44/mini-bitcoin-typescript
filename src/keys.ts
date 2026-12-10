@@ -2,6 +2,12 @@ import { P, N, mod, modPow } from './field.js';
 import { G, isOnCurve, multiply, point } from './point.js';
 import type { AffinePoint, Point } from './point.js';
 import { bytesToBigInt, bigIntToBytes } from './bytes.js';
+import { sha256 } from './hash.js';
+
+/** Toy brain wallet: hashing words into a key is UNSAFE for real money. */
+export function keyFromWords(words: string): bigint {
+  return bytesToBigInt(sha256(new TextEncoder().encode(words))) % (N - 1n) + 1n;
+}
 
 export function publicKeyFromPrivate(d: bigint): AffinePoint {
   if (d < 1n || d >= N) throw new RangeError('Private key must satisfy 1 <= d < N');

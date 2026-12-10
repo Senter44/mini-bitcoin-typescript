@@ -1,6 +1,7 @@
 /** Command-line playground: `npm run play` for the tour, or `npm run play -- <command> [args]`. */
 import { mine, showGenesis, showKeys, showSign, showTx, tour } from './playground.js';
 import { showSegwit } from './segwit.js';
+import { showJourney } from './journey.js';
 
 const HELP = `Commands (after "npm run play --"):
   tour                    everything below, in order (default)
@@ -9,6 +10,7 @@ const HELP = `Commands (after "npm run play --"):
   genesis                 decode block 0 and its hidden newspaper message
   tx [1..7]               verify historic and SegWit payments, then forge them
   segwit                  witness IDs, weight, malleability and amount experiments
+  journey                 follow a payment through wallets, nodes, mining and a reorg
   mine [zero-bits]        mine a toy block (default 16; each extra bit doubles the time)`;
 
 const commands: Readonly<Record<string, (args: readonly string[]) => void>> = {
@@ -18,6 +20,7 @@ const commands: Readonly<Record<string, (args: readonly string[]) => void>> = {
   genesis: () => showGenesis(),
   tx: (args) => showTx(args[0] ?? 1),
   segwit: () => showSegwit(),
+  journey: () => showJourney(),
   mine: (args) => mine(args[0] ?? 16),
   help: () => console.log(HELP),
 };

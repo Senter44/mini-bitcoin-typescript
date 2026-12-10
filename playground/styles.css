@@ -563,6 +563,7 @@ meter {
 /* Mining */
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 18px;
 }
@@ -675,6 +676,32 @@ footer {
     flex: none;
   }
 }
+
+/* Payment journey */
+.journey-chain {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-chain li {
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 6px 2px;
+  text-align: center;
+  min-width: 0;
+}
+
+.journey-chain code {
+  display: block;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+#journey progress { width: 100%; }
+#journey code { overflow-wrap: anywhere; }
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {

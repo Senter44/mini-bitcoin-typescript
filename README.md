@@ -21,6 +21,7 @@
 | 5 | Proof-of-work check | Header hash ≤ target from the difficulty bits |
 | 6 | Addresses, WIF and offline playground | Core's 70 valid/70 invalid key vectors, BIP 173/350, mainnet outputs |
 | 7 | SegWit v0 parsing, hashes and verification | 13 BIP 143 vectors, two real blocks, all 89 spending inputs |
+| 8 | Simulated network: wallet, mempool, miner, node checks, reorg | BIP 143 signature reproduced, real coinbases' reward + fees, full journey test |
 
 ## Finish line
 Public repo, milestones 1–5 green in CI, README with a diagram of "bytes → transaction → signature check",
@@ -37,7 +38,9 @@ links to your bitcoin-ecc pages for the math.
 
 ## Status
 
-Milestones 1-7 are implemented. SegWit v0 adds witness serialization, txid/wtxid,
+Milestones 1-8 are implemented. The deterministic in-memory simulation builds and signs payments,
+relays raw bytes to three nodes, mines toy blocks, checks coins and rewards, and resolves forks by total work.
+SegWit v0 adds witness serialization, txid/wtxid,
 weight and virtual size, BIP 143 amount-aware signatures, and block witness commitments.
 Native and P2SH-wrapped P2WPKH/P2WSH, plus legacy P2SH multisig, join the verifier.
 Base58Check addresses, WIF private-key formats, and Bech32/Bech32m witness addresses
@@ -87,6 +90,7 @@ npm run play -- genesis             # block 0 and its newspaper headline
 npm run play -- tx 1                # Satoshi -> Hal Finney: verify, then try to forge it
 npm run play -- tx 4                # picks 4-7: native, wrapped, P2WSH, and mixed 2017 spends
 npm run play -- segwit              # txid/wtxid, witness mutation, weight and spent-amount demos
+npm run play -- journey             # one payment, three nodes, mining, a fork, and seven rejected cheats
 npm run play -- mine 20             # mine a toy block; each extra zero bit doubles the time
 npm run repl                        # a Node prompt with every function loaded
 ```
@@ -94,6 +98,27 @@ npm run repl                        # a Node prompt with every function loaded
 In the REPL, try `tour()`, `mine(18)`, `showKeys('any words')`, or the library directly:
 `verify(sign(sha256(text('hi')), 7n), sha256(text('hi')), publicKeyFromPrivate(7n))`.
 Keys made from words are a toy: never use this code with a real key or real money.
+
+Experiment 07, **Follow one payment**, runs the same `journeySteps()` generator as the CLI and tests.
+Start shows setup progress between animation frames; Back and Next reveal real fees, txids, mining attempts,
+node tips, the fork's last six blocks, and reorg results. Each cheat button reveals N1's rejection code and reason.
+It uses native keyboard-accessible buttons and respects the playground's reduced-motion setting.
+Alice pays Bob 300,000 sat at 7 sat/vB: fee 987 sat and change 699,013 sat.
+The 4,000 WU miner includes five payments and leaves the 1 sat/vB payment waiting.
+Regtest addresses start `bcrt1q`; difficulty is fixed at toy bits `0x2000ffff`, not mainnet difficulty.
+
+### Simulation limits and next work
+
+- No real peer-to-peer networking, orphan blocks, headers-first sync, or disk persistence.
+- No difficulty retargeting or timestamp rules (median time past and the future limit).
+- No locktime, sequence, or CSV rules.
+- No RBF, CPFP, package relay, ancestor fee rates, or unconfirmed mempool chains.
+- No mempool size limits, eviction, or fee estimation; selection is largest-first only.
+- No sigop limits or scripts beyond the templates supported by `verifySpend`.
+- Soft-fork activation is milestone 9; Taproot is not implemented.
+
+Simulation rejection `decode-failed` additionally identifies malformed wire bytes.
+The lower-level parsers and signature verifier remain separate from contextual simulation validation.
 
 The Keys panel and `play keys` show compressed/uncompressed P2PKH addresses,
 P2WPKH and compressed WIF. Experiment 06, **Read an address**, decodes the network,

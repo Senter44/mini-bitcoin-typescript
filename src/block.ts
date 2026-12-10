@@ -83,11 +83,12 @@ export function bitsToTarget(bits: number): bigint {
   return size <= 3 ? BigInt(word) : BigInt(word) << BigInt(8 * (size - 3));
 }
 
-export function checkProofOfWork(header: BlockHeader): boolean {
+export const MAINNET_POW_LIMIT = 0xffffn << 208n;
+
+export function checkProofOfWork(header: BlockHeader, powLimit = MAINNET_POW_LIMIT): boolean {
   try {
     const target = bitsToTarget(header.bits);
-    const mainnetLimit = 0xffffn << 208n;
-    if (target === 0n || target > mainnetLimit) return false;
+    if (target === 0n || target > powLimit) return false;
     // Bitcoin compares the raw digest as a LITTLE-endian integer against target.
     const value = bytesToBigInt(hash256(serializeHeader(header)).reverse());
     return value <= target;
@@ -100,13 +101,18 @@ export function witnessMerkleRoot(block: Block): Uint8Array {
     i === 0 ? new Uint8Array(32) : hash256(serializeTransaction(tx))));
 }
 
+/** Highest matching output wins; return only its 32 commitment bytes. */
+export function findWitnessCommitment(coinbase: Transaction): Uint8Array | undefined {
+  return coinbase.outputs.filter(o => o.scriptPubKey.length >= 38
+    && bytesToHex(o.scriptPubKey.slice(0, 6)) === '6a24aa21a9ed').at(-1)?.scriptPubKey.slice(6, 38);
+}
+
 export function checkWitnessCommitment(block: Block): { ok: true } | { ok: false; reason: string } {
   try {
     const coinbase = block.transactions[0];
     if (!coinbase) throw new Error('Missing coinbase transaction');
     // Highest output index wins. Extra bytes after the 32-byte commitment are permitted.
-    const commitment = coinbase.outputs.filter(o => o.scriptPubKey.length >= 38
-      && bytesToHex(o.scriptPubKey.slice(0, 6)) === '6a24aa21a9ed').at(-1);
+    const commitment = findWitnessCommitment(coinbase);
     if (!commitment) {
       if (block.transactions.some(tx => tx.inputs.some(i => i.witness.length > 0))) {
         throw new Error('Missing witness commitment');
@@ -118,7 +124,7 @@ export function checkWitnessCommitment(block: Block): { ok: true } | { ok: false
       throw new Error('Coinbase reserved value must be a single 32-byte witness item');
     }
     const computed = hash256(concat(witnessMerkleRoot(block), reserved[0]!));
-    if (bytesToHex(computed) !== bytesToHex(commitment.scriptPubKey.slice(6, 38))) {
+    if (bytesToHex(computed) !== bytesToHex(commitment)) {
       throw new Error('Witness commitment mismatch');
     }
     return { ok: true };

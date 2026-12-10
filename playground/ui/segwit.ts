@@ -1,5 +1,6 @@
 import {
   bytesToHex, blockWeight, checkWitnessCommitment, witnessMerkleRoot, hash256, concat, verifySpend,
+  findWitnessCommitment,
 } from '../../src/index.js';
 import type { Block, Transaction, TxOutput } from '../../src/index.js';
 import { el, labeled, dataRow, seal, debounce, liveSummary } from './dom.js';
@@ -8,8 +9,7 @@ import { btc, parseBtc } from '../lib/format.js';
 export function witnessBlockView(block: Block): HTMLElement {
   const root = witnessMerkleRoot(block);
   const coinbase = block.transactions[0]!;
-  const stored = coinbase.outputs.filter(o => o.scriptPubKey.length >= 38
-    && bytesToHex(o.scriptPubKey.slice(0, 6)) === '6a24aa21a9ed').at(-1);
+  const stored = findWitnessCommitment(coinbase);
   const reserved = coinbase.inputs[0]!.witness[0];
   const computed = reserved ? bytesToHex(hash256(concat(root, reserved))) : 'Not required (no witness)';
   const result = checkWitnessCommitment(block);
@@ -18,7 +18,7 @@ export function witnessBlockView(block: Block): HTMLElement {
   return el('div', { class: 'scene-panel' }, el('h3', {}, 'Witness commitment'),
     dataRow('Block weight', `${blockWeight(block)} WU`),
     dataRow('Witness merkle root (internal byte order)', bytesToHex(root)),
-    dataRow('Stored', stored ? bytesToHex(stored.scriptPubKey.slice(6, 38)) : 'No commitment'),
+    dataRow('Stored', stored ? bytesToHex(stored) : 'No commitment'),
     dataRow('Computed', computed), status);
 }
 

@@ -16,6 +16,10 @@ it('keeps playground, hash and playground-test lines within 110 characters', () 
   const files = [
     ...sourceFiles(join(root, 'playground')),
     ...sourceFiles(join(root, 'src/hashes')),
+    ...sourceFiles(join(root, 'src/sim')),
+    ...sourceFiles(join(root, 'test')).filter(file => /[\\/]sim-/.test(file)),
+    join(root, 'scripts/journey.ts'),
+    join(root, 'docs/simulation-results.json'),
     ...['address', 'base58', 'bech32', 'wif'].map(name => join(root, `src/${name}.ts`)),
     ...['address-codecs', 'address-edges', 'address-vectors', 'address-playground'].map(name => {
       return join(root, `test/${name}.test.ts`);

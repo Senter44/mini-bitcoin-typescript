@@ -6,6 +6,7 @@ import { transactionsSection } from './ui/transactions.js';
 import { blocksSection } from './ui/blocks.js';
 import { miningSection } from './ui/mining.js';
 import { addressesSection } from './ui/addresses.js';
+import { journeySection } from './ui/journey.js';
 
 function themeButton(): HTMLButtonElement {
   const button = el('button', {
@@ -39,7 +40,7 @@ function themeButton(): HTMLButtonElement {
 function topbar(): HTMLElement {
   const links = [
     ['keys', 'Keys'], ['sign', 'Sign'], ['transaction', 'Transaction'],
-    ['blocks', 'Blocks'], ['mine', 'Mine'], ['addresses', 'Addresses'],
+    ['blocks', 'Blocks'], ['mine', 'Mine'], ['addresses', 'Addresses'], ['journey', 'Journey'],
   ] as const;
   return el(
     'header',
@@ -96,6 +97,7 @@ function mount(): void {
       blocksSection(),
       miningSection(),
       addressesSection(),
+      journeySection(),
     ),
     el(
       'footer',

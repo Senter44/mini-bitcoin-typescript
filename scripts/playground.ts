@@ -6,11 +6,12 @@ import { readFileSync } from 'node:fs';
 import {
   N, sign, verify, publicKeyFromPrivate, encodePoint, encodeDER, bytesToHex, hexToBytes,
   bytesToBigInt, sha256, hash256, parseBlock, blockHash, txid, parseTransaction, parseScript,
-  verifyInput, bitsToTarget, checkProofOfWork, serializeHeader,
+  verifyInput, bitsToTarget, checkProofOfWork, serializeHeader, keyFromWords,
 } from '../src/index.js';
 import type { BlockHeader } from '../src/index.js';
 import { keyAddresses, scriptAddressLabel } from '../playground/lib/addresses.js';
 import { loadSegwitSpends } from './segwit.js';
+import { showJourney } from './journey.js';
 
 type BlockFixture = Readonly<{ height: number; rawHex: string }>;
 type SpendFixture = Readonly<{
@@ -36,10 +37,7 @@ export const zeroBits = (value: bigint): number => (value === 0n ? 256 : 256 - v
 export const headerHashValue = (header: BlockHeader): bigint =>
   bytesToBigInt(hash256(serializeHeader(header)).reverse());
 
-/** Toy "brain wallet": hashing words into a key is UNSAFE for real money. */
-export function keyFromWords(words: string): bigint {
-  return bytesToBigInt(sha256(text(words))) % (N - 1n) + 1n;
-}
+export { keyFromWords } from '../src/keys.js';
 
 export function showKeys(words = 'mini bitcoin'): void {
   const d = keyFromWords(words);
@@ -150,4 +148,5 @@ export function tour(): void {
   showGenesis();
   showTx(1);
   mine(16);
+  showJourney();
 }
