@@ -1,5 +1,6 @@
 import { N, sha256, bytesToBigInt, publicKeyFromPrivate, encodePoint, bytesToHex } from '../../src/index.js';
 import { el, section, labeled, debounce, textBytes, dataRow, liveSummary } from './dom.js';
+import { keyAddresses } from '../lib/addresses.js';
 
 function keyView(
   key: bigint,
@@ -11,6 +12,7 @@ function keyView(
     ? 'Direct scalar d. With d = 1, Q is the generator G.'
     : 'Toy derivation: SHA-256(text) mod (N−1) + 1';
   const parity = point.y % 2n === 0n ? 'even' : 'odd';
+  const addresses = keyAddresses(key);
   return [
     el('p', {}, derivation),
     dataRow('d (hex)', key.toString(16).padStart(64, '0')),
@@ -19,6 +21,11 @@ function keyView(
     el('p', {}, 'Compressed key · 33 bytes'),
     el('code', { class: 'key-bytes' }, el('mark', {}, compressed.slice(0, 2)), compressed.slice(2)),
     el('p', {}, `${compressed.slice(0, 2)} prefix: y is ${parity}. The remaining 32 bytes are x.`),
+    dataRow('P2PKH (compressed)', addresses.legacy),
+    dataRow('P2PKH (uncompressed)', addresses.uncompressed),
+    dataRow('P2WPKH (SegWit)', addresses.segwit),
+    el('p', { class: 'warning' }, 'Toy key: never fund it. Never type a real private key.'),
+    dataRow('WIF (compressed)', addresses.wif),
   ];
 }
 

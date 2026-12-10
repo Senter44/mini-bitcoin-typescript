@@ -15,3 +15,7 @@ export * from './verify-input.js';
 export { pureSha256 } from './hashes/sha256.js';
 export { pureRipemd160 } from './hashes/ripemd160.js';
 export { pureHmacSha256 } from './hashes/hmac.js';
+export * from './base58.js';
+export * from './bech32.js';
+export * from './address.js';
+export * from './wif.js';

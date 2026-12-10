@@ -9,6 +9,7 @@ import {
 } from '../../src/index.js';
 import { opcodeName } from './opcodes.js';
 import { btc, displayHex, plural } from './format.js';
+import { scriptAddressLabel } from './addresses.js';
 import type { TxInput, TxOutput } from '../../src/index.js';
 
 export type Segment = Readonly<{
@@ -80,7 +81,7 @@ function outputFields(
     output.scriptPubKey.length,
     'scriptPubKey',
     `Output ${index}: scriptPubKey`,
-    scriptDetail(output.scriptPubKey)
+    `${scriptDetail(output.scriptPubKey)} · ${scriptAddressLabel(output.scriptPubKey)}`
   );
 }
 

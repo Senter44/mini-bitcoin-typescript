@@ -9,6 +9,7 @@ import {
   verifyInput, bitsToTarget, checkProofOfWork, serializeHeader,
 } from '../src/index.js';
 import type { BlockHeader } from '../src/index.js';
+import { keyAddresses, scriptAddressLabel } from '../playground/lib/addresses.js';
 
 type BlockFixture = Readonly<{ height: number; rawHex: string }>;
 type SpendFixture = Readonly<{
@@ -48,6 +49,12 @@ export function showKeys(words = 'mini bitcoin'): void {
   say(`  x                  ${q.x.toString(16).padStart(64, '0')}`);
   say(`  y                  ${q.y.toString(16).padStart(64, '0')}`);
   say(`compressed, 33 bytes ${bytesToHex(encodePoint(q))}`);
+  const addresses = keyAddresses(d);
+  say('toy key: never fund it');
+  say(`P2PKH compressed     ${addresses.legacy}`);
+  say(`P2PKH uncompressed   ${addresses.uncompressed}`);
+  say(`P2WPKH               ${addresses.segwit}`);
+  say(`WIF compressed       ${addresses.wif}`);
 }
 
 export function showSign(message = 'hello bitcoin', words = 'mini bitcoin'): void {
@@ -78,6 +85,7 @@ export function showGenesis(): void {
   say(`mined at     ${new Date(block.header.timestamp * 1000).toISOString()}`);
   say(`message      "${new TextDecoder().decode(message)}"`);
   say(`reward       ${btc(coinbase.outputs[0]!.value)}`);
+  say(`explorer convention: ${scriptAddressLabel(coinbase.outputs[0]!.scriptPubKey)}`);
   say(`proof of work: hash starts with ${zeroBits(headerHashValue(block.header))} zero bits, `
     + `the target needs about ${zeroBits(bitsToTarget(block.header.bits))} -> ${checkProofOfWork(block.header)}`);
 }
@@ -93,7 +101,9 @@ export function showTx(which: number | string = 1): void {
   const tx = parseTransaction(hexToBytes(spend.rawHex)).tx;
   say(`\n== Transaction ${choice}: ${spend.label} ==`);
   say(`txid  ${txid(tx)}`);
-  for (const [i, output] of tx.outputs.entries()) say(`output ${i}: ${btc(output.value)}`);
+  for (const [i, output] of tx.outputs.entries()) {
+    say(`output ${i}: ${btc(output.value)} · ${scriptAddressLabel(output.scriptPubKey)}`);
+  }
   const forged = { ...tx, outputs: tx.outputs.map((o, i) => (i === 0 ? { ...o, value: o.value * 10n } : o)) };
   for (const input of spend.inputs) {
     const prev = parseTransaction(hexToBytes(input.prevRawHex)).tx;

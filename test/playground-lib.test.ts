@@ -312,7 +312,8 @@ it('names P2PK and P2PKH templates and their pushes in real fixture outputs', ()
           seen.add('P2PKH');
           const hash = bytesToHex(script.slice(3, 23));
 
-          expect(details[index]!.detail).toBe(
+          // Address suffixes are checked separately; preserve the exact opcode/push description here.
+          expect(details[index]!.detail.split(' · ')[0]).toBe(
             'P2PKH (pay to public key hash): OP_DUP OP_HASH160 ' +
               'push 20 bytes: ' + hash + ' (public key hash) OP_EQUALVERIFY OP_CHECKSIG'
           );
@@ -320,7 +321,7 @@ it('names P2PK and P2PKH templates and their pushes in real fixture outputs', ()
           seen.add('P2PK');
           const key = script.slice(1, -1);
 
-          expect(details[index]!.detail).toBe(
+          expect(details[index]!.detail.split(' · ')[0]).toBe(
             'P2PK (pay to public key): push ' + key.length + ' bytes: ' +
               bytesToHex(key) + ' (public key) OP_CHECKSIG'
           );

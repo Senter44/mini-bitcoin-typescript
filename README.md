@@ -19,7 +19,7 @@
 | 3 | Parse raw block + transaction bytes | Re-hash the genesis block header → its known hash |
 | 4 | Verify a real legacy (P2PKH) transaction input | Signature check passes on a real mainnet transaction |
 | 5 | Proof-of-work check | Header hash ≤ target from the difficulty bits |
-| 6 (stretch) | Addresses, SegWit, or a small block explorer page | — |
+| 6 | Addresses, WIF and offline playground | Core's 70 valid/70 invalid key vectors, BIP 173/350, mainnet outputs |
 
 ## Finish line
 Public repo, milestones 1–5 green in CI, README with a diagram of "bytes → transaction → signature check",
@@ -36,8 +36,9 @@ links to your bitcoin-ecc pages for the math.
 
 ## Status
 
-Milestones 1-5 and milestone 6's playground page are implemented. Addresses and
-SegWit are still to come. The offline browser lab explores keys, signatures,
+Milestones 1-6 are implemented: Base58Check addresses, WIF private-key formats,
+and Bech32/Bech32m witness addresses now join the offline playground.
+The offline browser lab explores keys, signatures, addresses,
 transaction tampering, block headers, merkle trees, and toy mining using the real
 library with handwritten SHA-256, RIPEMD-160, and HMAC-SHA256 browser adapters.
 Batch 1 provides handwritten BigInt secp256k1,
@@ -61,7 +62,9 @@ This educational implementation is not constant-time and must not be used with
 real keys. It is not a full consensus validator: input verification checks a
 supplied previous transaction, not whether its output is unspent. SegWit,
 general script execution, OP_CODESEPARATOR, and hash types other than SIGHASH_ALL
-are explicitly unsupported. Block parsing checks syntax and complete consumption;
+are explicitly unsupported for transactions. Witness address encoding/decoding
+supports versions 0-16; Taproot key tweaking is not implemented.
+Block parsing checks syntax and complete consumption;
 callers separately compare the computed merkle root and call `checkProofOfWork`.
 The proof-of-work check does not verify the chain's expected difficulty or retargets.
 
@@ -82,6 +85,13 @@ npm run repl                        # a Node prompt with every function loaded
 In the REPL, try `tour()`, `mine(18)`, `showKeys('any words')`, or the library directly:
 `verify(sign(sha256(text('hi')), 7n), sha256(text('hi')), publicKeyFromPrivate(7n))`.
 Keys made from words are a toy: never use this code with a real key or real money.
+
+The Keys panel and `play keys` show compressed/uncompressed P2PKH addresses,
+P2WPKH and compressed WIF. Experiment 06, **Read an address**, decodes the network,
+type, witness version, hash/program, scriptPubKey and checksum; use the four presets
+or change a character to catch a typo. Legacy testnet/regtest prefixes are shared,
+so the reader reports both. The CLI and transaction byte viewer label historic P2PK
+outputs as having no address, with the key's P2PKH form shown as an explorer convention.
 
 ## How it works
 
