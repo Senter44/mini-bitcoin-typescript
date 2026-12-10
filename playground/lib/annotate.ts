@@ -6,6 +6,7 @@ import {
   bytesToHex,
   isP2PKH,
   isP2PK,
+  parseMultisig,
 } from '../../src/index.js';
 import { opcodeName } from './opcodes.js';
 import { btc, displayHex, plural } from './format.js';
@@ -85,6 +86,20 @@ function outputFields(
   );
 }
 
+function witnessFields(input: TxInput, index: number, add: Add,
+  compact: (field: string, label: string) => void): void {
+  compact('witness-count', `Input ${index}: witness count`);
+  input.witness.forEach((item, n) => {
+    compact('witness-length', `Input ${index}: witness item ${n} length`);
+    let detail = item.length === 0 ? 'empty CHECKMULTISIG dummy' : pushMeaning(item);
+    if (n === input.witness.length - 1 && item.at(-1) === 0xae) {
+      const multi = parseMultisig(item);
+      if (multi) detail = `witnessScript: ${multi.m}-of-${multi.keys.length} multisig; ${scriptDetail(item)}`;
+    }
+    add(item.length, 'witness-item', `Input ${index}: witness item ${n}`, detail);
+  });
+}
+
 /** The core parser owns validation and decoding; this layer only tracks wire field boundaries. */
 export function annotateTransaction(bytes: Uint8Array): readonly Segment[] {
   const {
@@ -116,10 +131,16 @@ export function annotateTransaction(bytes: Uint8Array): readonly Segment[] {
   };
 
   add(4, 'version', 'Version', String(tx.version));
+  const witness = tx.inputs.some(input => input.witness.length > 0);
+  if (witness) {
+    add(1, 'marker', 'SegWit marker', '0x00: witness serialization');
+    add(1, 'flag', 'SegWit flag', '0x01: witness data follows outputs');
+  }
   compact('input-count', 'Input count');
   tx.inputs.forEach((input, index) => inputFields(input, index, add, compact));
   compact('output-count', 'Output count');
   tx.outputs.forEach((output, index) => outputFields(output, index, add, compact));
+  if (witness) tx.inputs.forEach((input, index) => witnessFields(input, index, add, compact));
   add(4, 'locktime', 'Locktime', tx.locktime === 0 ? '0: no locktime' : String(tx.locktime));
   return Object.freeze(segments);
 }

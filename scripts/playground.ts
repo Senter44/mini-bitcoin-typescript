@@ -10,6 +10,7 @@ import {
 } from '../src/index.js';
 import type { BlockHeader } from '../src/index.js';
 import { keyAddresses, scriptAddressLabel } from '../playground/lib/addresses.js';
+import { loadSegwitSpends } from './segwit.js';
 
 type BlockFixture = Readonly<{ height: number; rawHex: string }>;
 type SpendFixture = Readonly<{
@@ -92,7 +93,7 @@ export function showGenesis(): void {
 
 /** Show a real 2010 payment, check its signatures, then try to forge it. */
 export function showTx(which: number | string = 1): void {
-  const spends = loadSpends();
+  const spends = [...loadSpends(), ...loadSegwitSpends()];
   const choice = Number(which);
   if (!Number.isInteger(choice) || choice < 1 || choice > spends.length) {
     throw new RangeError(`tx takes a number from 1 to ${spends.length}`);

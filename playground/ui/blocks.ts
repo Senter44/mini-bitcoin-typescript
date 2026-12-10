@@ -3,7 +3,7 @@ import {
   checkProofOfWork,
   bitsToTarget,
   hash256,
-  serializeTransaction,
+  serializeWithoutWitness,
   txid,
   serializeHeader,
 } from '../../src/index.js';
@@ -15,6 +15,7 @@ import { annotateHeader } from '../lib/annotate.js';
 import { btc, displayHex, leadingZeroBits, plural } from '../lib/format.js';
 import { el, section, seal, dataRow } from './dom.js';
 import { byteViewer } from './bytes.js';
+import { witnessBlockView } from './segwit.js';
 
 function treeNode(node: MerkleNode, position: number): HTMLElement {
   const hex = displayHex(node.hash, true);
@@ -49,7 +50,7 @@ function treeNodes(level: readonly MerkleNode[]): HTMLElement {
 }
 
 function tree(block: Block): HTMLElement {
-  const levels = merkleLevels(block.transactions.map(tx => hash256(serializeTransaction(tx))));
+  const levels = merkleLevels(block.transactions.map(tx => hash256(serializeWithoutWitness(tx))));
   const diagram = el('div', { class: 'merkle-tree', 'aria-label': 'Merkle tree, leaves to root' });
   levels.forEach((level, index) => {
     const label = index === 0 ? 'Transaction hashes'
@@ -141,6 +142,7 @@ function blockView(block: Block): HTMLElement {
     }),
     status,
     transactions(block),
+    witnessBlockView(block),
     tree(block),
   );
 }
@@ -182,9 +184,8 @@ export function blocksSection(): HTMLElement {
   return section(
     'blocks',
     '04',
-    'Explore the early chain',
-    'Four real mainnet blocks. Block 100,002 has nine transactions: ' +
-      'follow the copied hashes through each odd level.',
+    'Explore the chain',
+    'Five real mainnet blocks. Follow the merkle trees, then inspect block 620,394\'s witness commitment.',
     el(
       'div',
       { class: 'card' },

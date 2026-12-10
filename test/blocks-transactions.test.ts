@@ -34,12 +34,14 @@ it('pins the genesis hash, txid and single-leaf merkle root', () => {
   expect(checkProofOfWork({ ...block.header, nonce: block.header.nonce + 1 })).toBe(false);
 });
 
-it('rejects truncated blocks, transactions, trailing bytes and SegWit', () => {
+it('rejects truncated blocks, transactions and trailing bytes, and accepts SegWit', () => {
   const raw = hexToBytes(blocks[0]!.rawHex);
   expect(() => parseHeader(raw.slice(0, 79))).toThrow(/truncat/i);
   expect(() => parseBlock(raw.slice(0, -1))).toThrow(/truncat/i);
   expect(() => parseBlock(concat(raw, new Uint8Array([0])))).toThrow(/trailing/i);
-  expect(() => parseTransaction(hexToBytes('010000000001'))).toThrow('SegWit not supported yet');
+  const original = parseBlock(raw).transactions[0]!;
+  const segwit = { ...original, inputs: [{ ...original.inputs[0]!, witness: [new Uint8Array(32)] }] };
+  expect(parseTransaction(serializeTransaction(segwit)).tx).toEqual(segwit);
   const tx = serializeTransaction(parseBlock(raw).transactions[0]!);
   for (let end = 0; end < tx.length; end++) {
     expect(() => parseTransaction(tx.slice(0, end))).toThrow();

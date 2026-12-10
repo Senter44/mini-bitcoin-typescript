@@ -1,5 +1,7 @@
 import { hexToBytes, parseTransaction, verifyInput, serializeTransaction, txid } from '../../src/index.js';
 import type { Transaction } from '../../src/index.js';
+import { wtxid, weight, vsize } from '../../src/index.js';
+import { amountExperiment } from './segwit.js';
 import { spends } from '../fixtures.js';
 import { annotateTransaction } from '../lib/annotate.js';
 import { btc, parseBtc, plural } from '../lib/format.js';
@@ -15,6 +17,7 @@ type TransactionPanels = Readonly<{
   anatomy: HTMLElement;
   changedBytes: HTMLElement;
   summary: HTMLElement;
+  spentAmount: HTMLElement;
 }>;
 
 function verifications(tx: Transaction, choice: number): Readonly<{ element: HTMLElement; summary: string }> {
@@ -73,10 +76,19 @@ function wireTransactions(ui: TransactionPanels): void {
     tx = parseTransaction(hexToBytes(spends[choice]!.rawHex)).tx;
     const bytes = serializeTransaction(tx);
     ui.anatomy.replaceChildren(
-      el('div', { class: 'scene-panel' }, dataRow('Original txid', txid(tx))),
+      el('div', { class: 'scene-panel' }, dataRow('Original txid', txid(tx)),
+        dataRow('Original wtxid', wtxid(tx)),
+        dataRow('Size / weight / virtual size', `${bytes.length} bytes / ${weight(tx)} WU / ${vsize(tx)} vB`),
+        el('p', {}, 'Witness bytes cost 1 weight unit; other bytes cost 4. ' +
+          'Virtual size is weight / 4, rounded up.')),
       byteViewer(bytes, annotateTransaction(bytes)),
     );
     ui.baseline.replaceChildren(el('h3', {}, 'Original signatures'), verifications(tx, choice).element);
+    const prevouts = spends[choice]!.inputs.map(input => {
+      const prev = parseTransaction(hexToBytes(input.prevRawHex)).tx;
+      return prev.outputs[tx.inputs[input.index]!.vout]!;
+    });
+    ui.spentAmount.replaceChildren(amountExperiment(tx, prevouts));
     ui.amount.value = btc(tx.outputs[0]!.value).replace(' BTC', '');
     forge();
   };
@@ -94,7 +106,7 @@ function transactionView(ui: TransactionPanels): HTMLElement {
     'transaction',
     '03',
     'Take a real transaction apart',
-    'Three historic spends. Explore the original bytes, then change an output ' +
+    'Historic and SegWit spends. Explore the original bytes, then change an output ' +
       'and ask the real verifier to check again.',
     el(
       'div',
@@ -102,6 +114,7 @@ function transactionView(ui: TransactionPanels): HTMLElement {
       labeled('Historic transaction', ui.picker),
       ui.anatomy,
       ui.baseline,
+      ui.spentAmount,
       el(
         'div',
         { class: 'forge' },
@@ -130,6 +143,7 @@ export function transactionsSection(): HTMLElement {
     anatomy: el('div'),
     changedBytes: el('details', {}, el('summary', {}, 'Inspect the edited transaction bytes')),
     summary: liveSummary(),
+    spentAmount: el('div'),
   };
   wireTransactions(ui);
   return transactionView(ui);

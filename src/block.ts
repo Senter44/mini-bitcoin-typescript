@@ -1,9 +1,9 @@
 import { bytesToBigInt, bytesToHex } from './bytes.js';
 import { hash256 } from './hash.js';
 import { readBytes, readCount, readU32LE } from './reader.js';
-import { parseTransaction } from './transaction.js';
+import { parseTransaction, serializeTransaction, weight } from './transaction.js';
 import type { Transaction } from './transaction.js';
-import { concat, writeU32LE } from './writer.js';
+import { concat, writeCompactSize, writeU32LE } from './writer.js';
 
 export type BlockHeader = Readonly<{
   version: number; previousBlockHash: Uint8Array; merkleRoot: Uint8Array;
@@ -92,4 +92,42 @@ export function checkProofOfWork(header: BlockHeader): boolean {
     const value = bytesToBigInt(hash256(serializeHeader(header)).reverse());
     return value <= target;
   } catch { return false; }
+}
+
+export function witnessMerkleRoot(block: Block): Uint8Array {
+  // The coinbase leaf is zero, avoiding a circular dependency on its own commitment.
+  return merkleRoot(block.transactions.map((tx, i) =>
+    i === 0 ? new Uint8Array(32) : hash256(serializeTransaction(tx))));
+}
+
+export function checkWitnessCommitment(block: Block): { ok: true } | { ok: false; reason: string } {
+  try {
+    const coinbase = block.transactions[0];
+    if (!coinbase) throw new Error('Missing coinbase transaction');
+    // Highest output index wins. Extra bytes after the 32-byte commitment are permitted.
+    const commitment = coinbase.outputs.filter(o => o.scriptPubKey.length >= 38
+      && bytesToHex(o.scriptPubKey.slice(0, 6)) === '6a24aa21a9ed').at(-1);
+    if (!commitment) {
+      if (block.transactions.some(tx => tx.inputs.some(i => i.witness.length > 0))) {
+        throw new Error('Missing witness commitment');
+      }
+      return { ok: true };
+    }
+    const reserved = coinbase.inputs[0]?.witness;
+    if (coinbase.inputs.length !== 1 || reserved?.length !== 1 || reserved[0]!.length !== 32) {
+      throw new Error('Coinbase reserved value must be a single 32-byte witness item');
+    }
+    const computed = hash256(concat(witnessMerkleRoot(block), reserved[0]!));
+    if (bytesToHex(computed) !== bytesToHex(commitment.scriptPubKey.slice(6, 38))) {
+      throw new Error('Witness commitment mismatch');
+    }
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, reason: error instanceof Error ? error.message : 'Invalid witness commitment data' };
+  }
+}
+
+export function blockWeight(block: Block): number {
+  return (80 + writeCompactSize(BigInt(block.transactions.length)).length) * 4
+    + block.transactions.reduce((sum, tx) => sum + weight(tx), 0);
 }

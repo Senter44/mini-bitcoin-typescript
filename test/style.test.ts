@@ -21,6 +21,11 @@ it('keeps playground, hash and playground-test lines within 110 characters', () 
       return join(root, `test/${name}.test.ts`);
     }),
     join(root, 'test/address-fixtures.ts'),
+    join(root, 'test/segwit-fixtures.ts'),
+    ...['segwit', 'segwit-errors', 'segwit-templates', 'segwit-playground'].map(name =>
+      join(root, `test/${name}.test.ts`)),
+    join(root, 'scripts/segwit.ts'),
+    join(root, 'scripts/make-playground-segwit.mjs'),
     ...['pure-hashes', 'browser-core', 'playground-lib', 'style'].map(name => {
       return join(root, `test/${name}.test.ts`);
     }),
