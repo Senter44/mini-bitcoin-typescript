@@ -1,0 +1,27 @@
+{
+  "name": "mini-bitcoin-typescript",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Learning project: Bitcoin's secp256k1 / ECDSA and transaction verification written from scratch in TypeScript.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.playground.json",
+    "playground": "vite --config playground/vite.config.ts",
+    "playground:build": "vite build --config playground/vite.config.ts",
+    "play": "tsc -p tsconfig.play.json && node .play/scripts/play.js",
+    "repl": "tsc -p tsconfig.play.json && node -i -e \"Promise.all([import('./.play/src/index.js'), import('./.play/scripts/playground.js')]).then(([lib, demos]) => { Object.assign(globalThis, lib, demos); console.log('Loaded. Try: tour(), mine(18), showKeys(), publicKeyFromPrivate(1n)'); })\""
+  },
+  "devDependencies": {
+    "@noble/secp256k1": "3.3.0",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

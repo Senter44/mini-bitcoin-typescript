@@ -1,0 +1,34 @@
+/** Command-line playground: `npm run play` for the tour, or `npm run play -- <command> [args]`. */
+import { mine, showGenesis, showKeys, showSign, showTx, tour } from './playground.js';
+
+const HELP = `Commands (after "npm run play --"):
+  tour                    everything below, in order (default)
+  keys [words...]         make a toy key pair from some words
+  sign [message...]       sign a message, verify it, then tamper with it
+  genesis                 decode block 0 and its hidden newspaper message
+  tx [1|2|3]              check the signatures of a real 2010 payment, then forge it
+  mine [zero-bits]        mine a toy block (default 16; each extra bit doubles the time)`;
+
+const commands: Readonly<Record<string, (args: readonly string[]) => void>> = {
+  tour: () => tour(),
+  keys: (args) => showKeys(args.length > 0 ? args.join(' ') : undefined),
+  sign: (args) => showSign(args.length > 0 ? args.join(' ') : undefined),
+  genesis: () => showGenesis(),
+  tx: (args) => showTx(args[0] ?? 1),
+  mine: (args) => mine(args[0] ?? 16),
+  help: () => console.log(HELP),
+};
+
+const [name = 'tour', ...args] = process.argv.slice(2);
+const command = commands[name];
+if (command === undefined) {
+  console.error(`Unknown command "${name}".\n\n${HELP}`);
+  process.exitCode = 1;
+} else {
+  try {
+    command(args);
+  } catch (error) {
+    console.error(`Error: ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 1;
+  }
+}

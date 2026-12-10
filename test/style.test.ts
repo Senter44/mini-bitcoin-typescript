@@ -1,0 +1,33 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, it } from 'vitest';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+
+function sourceFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const path = join(directory, entry.name);
+    return entry.isDirectory() ? sourceFiles(path) : path.endsWith('.ts') ? [path] : [];
+  });
+}
+
+it('keeps playground, hash and playground-test lines within 110 characters', () => {
+  const files = [
+    ...sourceFiles(join(root, 'playground')),
+    ...sourceFiles(join(root, 'src/hashes')),
+    ...['pure-hashes', 'browser-core', 'playground-lib', 'style'].map(name => {
+      return join(root, `test/${name}.test.ts`);
+    }),
+    join(root, 'playground/styles.css'),
+  ];
+  const violations: string[] = [];
+  for (const file of files) {
+    readFileSync(file, 'utf8').split(/\r?\n/u).forEach((line, index) => {
+      if (line.length > 110) {
+        violations.push(`${relative(root, file)}:${index + 1}: ${line.length} characters (maximum 110)`);
+      }
+    });
+  }
+  expect(violations, violations.join('\n')).toEqual([]);
+});
