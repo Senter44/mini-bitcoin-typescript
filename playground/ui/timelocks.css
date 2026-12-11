@@ -1,0 +1,29 @@
+#timelocks { min-width: 0; }
+#timelocks p, #timelocks code, #timelocks li, #timelocks strong {
+  overflow-wrap: anywhere; white-space: normal;
+}
+#timelocks button, #timelocks progress { max-width: 100%; }
+.timelock-capacity { display: flex; position: relative; height: 1.5rem; background: #8882; margin: 1rem 0; }
+.timelock-capacity > span { display: block; border-right: 1px solid Canvas; }
+.timelock-capacity .overhead { background: #888; }
+.timelock-capacity .alice { background: #b67520; }
+.timelock-capacity .crowd { background: #358d9d; }
+.timelock-capacity .cap-line { position: absolute; height: 2rem; top: -.25rem; border-left: 3px solid; }
+.timelock-payment { border-left: 3px solid #358d9d; padding: .5rem; margin: .5rem 0; min-width: 0; }
+.timelock-payment.replaced { border-left-style: dashed; }
+.timelock-ruler { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: .25rem; padding: 0; }
+.timelock-ruler li { display: flex; flex-direction: column; padding: .3rem; border: 1px solid #8886; }
+.timelock-ruler span { font-size: .7rem; }
+.timelock-ruler .mined { border-top: 3px solid #358d9d; }
+.timelock-ruler .future { border-top: 3px dashed #888; }
+.timelock-vault { padding: .75rem; border: 1px solid #8886; min-width: 0; }
+.timelock-paths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.timelock-paths p { border-top: 3px solid #358d9d; padding-top: .5rem; }
+.timelock-paths .backup { border-color: #b67520; }
+.timelock-paths .heir { border-color: #a35a98; }
+.timelock-tries { padding-left: 1.25rem; }
+@media (max-width: 700px) {
+  .timelock-ruler { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .timelock-paths { grid-template-columns: minmax(0, 1fr); }
+}
+/* Static bars and ruler: no animation, including under prefers-reduced-motion. */

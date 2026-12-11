@@ -42,3 +42,6 @@ export * from './taproot.js';
 export * from './verify-taproot.js';
 export * from './sim/taproot-wallet.js';
 export * from './sim/taproot-story.js';
+export * from './timelock.js';
+export * from './sim/replacement.js';
+export * from './sim/timelock-story.js';

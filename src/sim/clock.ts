@@ -4,6 +4,24 @@ import { assembleBlock, serializeBlock } from './miner.js';
 import type { BlockTemplate } from './miner.js';
 import { medianTimePast } from './versionbits.js';
 
+export type LockContext = Readonly<{
+  height: number; parentMtp: number; mtpAt: (height: number) => number;
+}>;
+
+export function lockContext(node: NodeState, parentHash: string): LockContext {
+  const parent = node.blocks.get(parentHash);
+  if (!parent) throw new Error('Lock parent is unknown');
+  return Object.freeze({ height: parent.height + 1, parentMtp: parentMtp(node, parentHash),
+    mtpAt(height: number): number {
+      if (!Number.isInteger(height) || height < 0 || height > parent.height) {
+        throw new RangeError('Lock ancestor height is outside this branch');
+      }
+      let ancestor = parent;
+      while (ancestor.height > height) ancestor = node.blocks.get(ancestor.parent)!;
+      return parentMtp(node, ancestor.hash);
+    } });
+}
+
 export function parentMtp(node: NodeState, parentHash: string): number {
   let ancestor: StoredBlock | undefined = node.blocks.get(parentHash);
   if (!ancestor) throw new Error('MTP parent is unknown');

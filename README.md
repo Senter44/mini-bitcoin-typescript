@@ -25,6 +25,7 @@
 | 9 | Soft and hard forks: BIP 9 voting, old vs new nodes, chain split | Core's version-bits rules, SegWit and Taproot activation heights, full upgrade test |
 | 10 | Difficulty and time: retargeting, timestamp rules, time-warp attack | Core's retarget formula and compact rounding, two real mainnet retargets, full difficulty story test |
 | 11 | Taproot: Schnorr signatures, bc1p addresses, key and script paths | all 19 BIP 340 vectors, BIP 341's 7 trees and 7 key-path signatures, two mainnet Taproot spends from block 709,635, full Taproot story test |
+| 12 | Fee bumps and time locks: RBF, nLockTime, BIP 68, CLTV, CSV | 59 Core CLTV/CSV test rows, 11 real lock times in blocks 482,683 and 620,394, full fee-bump and time-lock story test |
 
 ## Finish line
 Public repo, milestones 1–5 green in CI, README with a diagram of "bytes → transaction → signature check",
@@ -41,7 +42,10 @@ links to your bitcoin-ecc pages for the math.
 
 ## Status
 
-Milestones 1-11 are implemented. Taproot adds BIP 340 Schnorr signatures, BIP 341 key tweaking,
+Milestones 1-12 are implemented. Full replace-by-fee lets a higher-fee payment replace pending conflicts.
+Absolute and relative locks apply in both the mempool and blocks; two Taproot leaf shapes enforce
+CLTV and CSV before checking signatures. The deterministic story ends at height 126.
+Taproot adds BIP 340 Schnorr signatures, BIP 341 key tweaking,
 bech32m addresses, key-path spending and two BIP 342 script templates. One deterministic address hides
 Alice's key path, a backup key, and a Carol + Dave leaf; all three paths are mined and verified.
 The difficulty simulation follows changing hashrate, bounded retargets,
@@ -106,6 +110,7 @@ npm run play -- journey             # one payment, three nodes, mining, a fork, 
 npm run play -- upgrade             # miner voting, SegWit activation, soft fork and permanent hard fork
 npm run play -- difficulty          # retargets, two clocks, miner departures and a time-warp attack
 npm run play -- taproot             # one address, three spending paths, seven rejected cheats
+npm run play -- timelocks           # fee bump, post-dated cheque, date lock, backup and heir vault
 npm run play -- mine 20             # mine a toy block; each extra zero bit doubles the time
 npm run repl                        # a Node prompt with every function loaded
 ```
@@ -151,6 +156,18 @@ Taproot rules follow witness checking (`witness: true`), without another activat
 Historically Taproot locked in at 687,284 and activated at 709,632; the mainnet fixtures are three
 blocks later. The historical exception at 692,261 is not replayed by this simulation.
 
+Experiment 11, **Fee bumps and time locks**, shares `timelockSteps()` with the CLI and tests.
+Start yields during setup; Back and Next follow nine steps. The queue shows pending payments by fee
+per weight, with a 3,000 WU block line; Alice's old payment is marked replaced. A height ruler and
+vault diagram explain the three spending paths, with each failed try's code and reason.
+Alice's 705-sat payment waits; her 3,525-sat replacement confirms in block 103. Lock 107 first allows
+block 108. Date locks use the parent's median of up to eleven timestamps, never the new block's time.
+The vault confirms in 116; backup spends in 122 and the heir in 126. Results, including every try,
+are in [`docs/timelock-results.json`](docs/timelock-results.json); column names describe each compact row.
+The model uses 1 sat/vB for both minimum and incremental relay fees (Core v30+ uses 0.1 sat/vB).
+Replacement compares complete cumulative fee diagrams using weight units and exact BigInt products.
+CLTV, CSV, BIP 68 and BIP 113 are always active here; their 2015–2016 activation is not replayed.
+
 ### Simulation limits and next work
 
 Experiment 08, **Upgrade the rules**, shares `upgradeSteps()` with the CLI and tests.
@@ -176,16 +193,21 @@ This intentionally replays 2016–2017 software. Today's Core buries SegWit at a
   Bitcoin's 2,016-block periods average most of that luck away.
 - No network-adjusted time: this model uses the node's own clock, as current Core does.
 - No payments, fees or miner economics in the difficulty story.
-- No locktime, sequence, or CSV rules.
-- No RBF, CPFP, package relay, ancestor fee rates, or unconfirmed mempool chains.
-- No mempool size limits, eviction, or fee estimation; selection is largest-first only.
+- No CPFP, package relay, TRUC (version 3) rules, sibling eviction, unconfirmed chains or cluster size limits.
+- No mempool size limits, eviction or fee estimation; wallet coin selection is largest-first only.
+- No sigop-adjusted sizes: fees, rates and replacements use plain weight and vsize.
+- No replacements during reorg rebuilds: returned payments conflicting with pending ones are dropped.
+- No timelocks in P2WSH, P2SH, legacy scripts or OP_IF branches such as Lightning scripts.
+  Only two Taproot lock leaf shapes are supported, using minimal number pushes (Core accepts others).
+- No wallet anti-fee-sniping (setting nLockTime to the current height); real block fixtures demonstrate it.
 - No sigop limits or scripts beyond the templates supported by `verifySpend`.
 - No BIP 148 (UASF) or BIP 91; the scenario shows only miner voting.
 - No old-node warnings about unknown version bits.
 - No MuSig2, FROST or other key combining; the key path belongs to one person.
 - No unspendable NUMS internal key for script-only outputs.
-- No general tapscript interpreter: only a single x-only CHECKSIG and m-of-n CHECKSIGADD/NUMEQUAL.
-  No OP_SUCCESSx, timelocks, hash locks or OP_CODESEPARATOR; CHECKMULTISIG is disabled in tapscript.
+- No general tapscript interpreter: single x-only CHECKSIG, m-of-n CHECKSIGADD/NUMEQUAL,
+  and a minimal number followed by CLTV or CSV, DROP, and single-key CHECKSIG.
+  No OP_SUCCESSx, hash locks or OP_CODESEPARATOR; CHECKMULTISIG is disabled in tapscript.
 - No validation-weight budget or other tapscript resource limits. The budget cannot run out for these
   templates: every nonempty signature adds at least 65 witness bytes but costs only 50 budget units.
 - Unknown leaf/witness versions and P2SH-wrapped v1 are rejected, rather than accepted as

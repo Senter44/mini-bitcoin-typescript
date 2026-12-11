@@ -7,6 +7,7 @@ import type { TapLeaf } from '../taproot.js';
 import { parseTransaction, serializeTransaction, vsize } from '../transaction.js';
 import type { Transaction, TxOutput } from '../transaction.js';
 import { concat } from '../writer.js';
+import { scriptNumberPush } from '../timelock.js';
 import type { Spendable } from './utxo.js';
 
 export type TaprootPath = Readonly<{ kind: 'key'; privateKey: bigint; root?: Uint8Array }>
@@ -15,6 +16,13 @@ export type TaprootPath = Readonly<{ kind: 'key'; privateKey: bigint; root?: Uin
 export function tapscriptSingleKey(key: Uint8Array): Uint8Array {
   if (key.length !== 32) throw new RangeError('Tapscript key must be 32 bytes');
   return concat(new Uint8Array([32]), key, new Uint8Array([0xac]));
+}
+
+export function tapscriptTimelock(
+  kind: 'after-height' | 'after-blocks', n: bigint, key: Uint8Array,
+): Uint8Array {
+  return concat(scriptNumberPush(n), new Uint8Array([kind === 'after-height' ? 0xb1 : 0xb2, 0x75]),
+    tapscriptSingleKey(key));
 }
 
 export function tapscriptThreshold(keys: readonly Uint8Array[], m: number): Uint8Array {
@@ -60,15 +68,16 @@ export function signTaprootScriptInput(
 
 export function buildTaprootSpend(
   spendable: Spendable, payeeScript: Uint8Array, rate: bigint, path: TaprootPath,
+  options: Readonly<{ locktime?: number; sequence?: number; version?: number }> = {},
 ): Readonly<{ tx: Transaction; fee: bigint }> {
   if (rate < 0n) throw new RangeError('Fee rate must be nonnegative');
   const [id, vout] = spendable.outpoint.split(':');
   const witness = path.kind === 'key' ? [new Uint8Array(64)]
     : [...path.keys.map(key => new Uint8Array(key === null ? 0 : 64)).reverse(),
       path.leaf.script, path.control];
-  const draft: Transaction = { version: 2, locktime: 0,
+  const draft: Transaction = { version: options.version ?? 2, locktime: options.locktime ?? 0,
     inputs: [{ prevTxid: hexToBytes(id!).reverse(), vout: Number(vout), scriptSig: new Uint8Array(),
-      sequence: 0xffffffff, witness }],
+      sequence: options.sequence ?? 0xffffffff, witness }],
     outputs: [{ value: spendable.coin.value, scriptPubKey: payeeScript }] };
   // DEFAULT Schnorr signatures are always 64 bytes: fee is exact BEFORE signing.
   const fee = BigInt(vsize(draft)) * rate;

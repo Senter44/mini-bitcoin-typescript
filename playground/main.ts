@@ -10,6 +10,7 @@ import { journeySection } from './ui/journey.js';
 import { upgradeSection } from './ui/upgrade.js';
 import { difficultySection } from './ui/difficulty.js';
 import { taprootSection } from './ui/taproot.js';
+import { timelocksSection } from './ui/timelocks.js';
 
 function themeButton(): HTMLButtonElement {
   const button = el('button', {
@@ -45,6 +46,7 @@ function topbar(): HTMLElement {
     ['keys', 'Keys'], ['sign', 'Sign'], ['transaction', 'Transaction'],
     ['blocks', 'Blocks'], ['mine', 'Mine'], ['addresses', 'Addresses'], ['journey', 'Journey'],
     ['upgrade', 'Upgrade'], ['difficulty', 'Difficulty'], ['taproot', 'Taproot'],
+    ['timelocks', 'Time locks'],
   ] as const;
   return el(
     'header',
@@ -105,6 +107,7 @@ function mount(): void {
       upgradeSection(),
       difficultySection(),
       taprootSection(),
+      timelocksSection(),
     ),
     el(
       'footer',

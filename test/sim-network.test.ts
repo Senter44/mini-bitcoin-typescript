@@ -25,7 +25,8 @@ describe('mempool policy', () => {
     expect(poolNode.mempool.has(txid(good))).toBe(true);
     expect(relay(node, good).result).toEqual({ ok: true });
   });
-  it('rejects first-seen conflicts', () => rejects(payment(node, 400000n), 'txn-mempool-conflict', poolNode));
+  it('rejects replacements without an incremental fee', () =>
+    rejects(payment(node, 400000n), 'insufficient fee', poolNode));
   it('rejects missing inputs', () => rejects({ ...good, inputs: [{ ...good.inputs[0]!,
     prevTxid: new Uint8Array(32).fill(1) }] }, 'bad-txns-inputs-missingorspent'));
   it('rejects an unconfirmed parent', () => {

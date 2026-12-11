@@ -5,6 +5,7 @@ import { showJourney } from './journey.js';
 import { showUpgrade } from './upgrade.js';
 import { showDifficulty } from './difficulty.js';
 import { showTaproot } from './taproot.js';
+import { showTimelocks } from './timelocks.js';
 
 const HELP = `Commands (after "npm run play --"):
   tour                    everything below, in order (default)
@@ -17,10 +18,11 @@ const HELP = `Commands (after "npm run play --"):
   upgrade                 vote for new rules, heal a soft fork, split a hard fork
   difficulty              adjust difficulty, compare clocks, and stop a time-warp attack
   taproot                 one address, three spending paths, and seven rejected cheats
+  timelocks               bump a stuck payment, wait for locks, and unlock a savings vault
   mine [zero-bits]        mine a toy block (default 16; each extra bit doubles the time)`;
 
 const commands: Readonly<Record<string, (args: readonly string[]) => void>> = {
-  tour: () => { tour(); showUpgrade(); showDifficulty(); showTaproot(); },
+  tour: () => { tour(); showUpgrade(); showDifficulty(); showTaproot(); showTimelocks(); },
   keys: (args) => showKeys(args.length > 0 ? args.join(' ') : undefined),
   sign: (args) => showSign(args.length > 0 ? args.join(' ') : undefined),
   genesis: () => showGenesis(),
@@ -30,6 +32,7 @@ const commands: Readonly<Record<string, (args: readonly string[]) => void>> = {
   upgrade: () => showUpgrade(),
   difficulty: () => showDifficulty(),
   taproot: () => showTaproot(),
+  timelocks: () => showTimelocks(),
   mine: (args) => mine(args[0] ?? 16),
   help: () => console.log(HELP),
 };

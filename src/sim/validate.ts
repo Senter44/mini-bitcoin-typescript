@@ -9,6 +9,8 @@ import { reject } from './result.js';
 import type { Check, Rejection } from './result.js';
 import { applyTransaction, outpointKey } from './utxo.js';
 import type { UtxoSet } from './utxo.js';
+import { isFinalTx, sequenceLocks, sequenceLocksPass } from '../timelock.js';
+import type { LockContext } from './clock.js';
 
 export function checkTransaction(tx: Transaction): Check {
   if (!tx.inputs.length) return reject('bad-txns-vin-empty', 'The transaction has no inputs.');
@@ -60,6 +62,7 @@ export function checkSpends(
 
 export function checkBlockTransactions(
   block: Block, parentCoins: UtxoSet, height: number, params: ChainParams, witnessActive = true,
+  lock?: LockContext,
 ): Readonly<{ ok: true; set: UtxoSet; fees: bigint }> | Rejection {
   const coinbase = block.transactions[0];
   if (!coinbase || !isCoinbase(coinbase)) return reject('bad-cb-missing', 'Coinbase must be first.');
@@ -70,6 +73,10 @@ export function checkBlockTransactions(
     const checked = checkTransaction(tx);
     if (!checked.ok) return checked;
   }
+  // BIP 113 uses the PARENT median, never this block's timestamp; coinbase is checked too.
+  if (lock && block.transactions.some(tx => !isFinalTx(tx, height, lock.parentMtp))) {
+    return reject('bad-txns-nonfinal', 'A transaction absolute lock has not passed for this block.');
+  }
   const prefix = encodeHeight(height);
   if (bytesToHex(coinbase.inputs[0]!.scriptSig.slice(0, prefix.length)) !== bytesToHex(prefix)) {
     return reject('bad-cb-height', 'The coinbase does not start with this block height.');
@@ -78,6 +85,9 @@ export function checkBlockTransactions(
   let fees = 0n;
   for (const [order, tx] of block.transactions.entries()) {
     if (order !== 0) {
+      if (lock && !relativeFinal(tx, set, height, lock)) {
+        return reject('bad-txns-nonfinal', 'A transaction relative lock has not passed for this block.');
+      }
       const checked = checkSpends(tx, set, height, params, witnessActive);
       if (!checked.ok) return checked;
       fees += checked.fee;
@@ -90,4 +100,11 @@ export function checkBlockTransactions(
     return reject('bad-cb-amount', 'The coinbase pays more than subsidy plus fees.');
   }
   return { ok: true, set, fees };
+}
+
+function relativeFinal(tx: Transaction, set: UtxoSet, height: number, lock: LockContext): boolean {
+  const heights = tx.inputs.map(i => set.get(outpointKey(i))?.height);
+  // Missing coins belong to checkSpends; do not invent their heights or obscure its error.
+  return !heights.every(h => h !== undefined)
+    || sequenceLocksPass(sequenceLocks(tx, heights, lock.mtpAt), height, lock.parentMtp);
 }

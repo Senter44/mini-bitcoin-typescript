@@ -3,6 +3,9 @@ import { taprootSighash } from './sighash.js';
 import type { TaprootSigOptions } from './sighash.js';
 import { checkTaprootCommitment, TAPSCRIPT_LEAF_VERSION } from './taproot.js';
 import type { Transaction, TxOutput } from './transaction.js';
+import { bytesToHex } from './bytes.js';
+import { checkLockTimeVerify, checkSequenceVerify, decodeScriptNumber, scriptNumberPush }
+  from './timelock.js';
 
 type Context = Readonly<{
   tx: Transaction; index: number; prevouts: readonly TxOutput[]; options: TaprootSigOptions;
@@ -20,7 +23,32 @@ function checkSignature(signature: Uint8Array, key: Uint8Array, ctx: Context): v
   if (!schnorrVerify(signature.slice(0, 64), digest, key)) throw new Error('Invalid Schnorr signature');
 }
 
-function template(script: Uint8Array): Readonly<{ keys: readonly Uint8Array[]; m: number }> {
+type Template = Readonly<{
+  keys: readonly Uint8Array[]; m: number; lock?: Readonly<{ n: bigint; opcode: number }>;
+}>;
+
+function lockTemplate(script: Uint8Array): Template | null {
+  // The suffix is exactly CLTV|CSV DROP <32-byte key> CHECKSIG; no branches or general execution.
+  const end = script.length - 36;
+  if (end < 1 || ![0xb1, 0xb2].includes(script[end]!) || script[end + 1] !== 0x75) return null;
+  const prefix = script.slice(0, end); const op = prefix[0]!;
+  let n: bigint;
+  if (prefix.length === 1 && (op === 0 || op === 0x4f || (op >= 0x51 && op <= 0x60))) {
+    n = op === 0 ? 0n : op === 0x4f ? -1n : BigInt(op - 0x50);
+  } else {
+    if (op < 1 || op > 5 || prefix.length !== op + 1) throw new Error('Unsupported tapscript template');
+    n = decodeScriptNumber(prefix.slice(1));
+  }
+  if (bytesToHex(scriptNumberPush(n)) !== bytesToHex(prefix)) {
+    throw new Error('Unsupported tapscript template');
+  }
+  const tail = template(script.slice(end + 2));
+  return { ...tail, lock: { n, opcode: script[end]! } };
+}
+
+function template(script: Uint8Array): Template {
+  const locked = lockTemplate(script);
+  if (locked) return locked;
   const single = script.length === 34;
   const n = single ? 1 : (script.length - 2) / 34;
   const m = single ? 1 : script[script.length - 2]! - 0x50;
@@ -39,7 +67,9 @@ function template(script: Uint8Array): Readonly<{ keys: readonly Uint8Array[]; m
 }
 
 function execute(script: Uint8Array, stack: readonly Uint8Array[], ctx: Context): void {
-  const { keys, m } = template(script);
+  const { keys, m, lock } = template(script);
+  // CLTV/CSV leave n on the stack; DROP removes it before CHECKSIG consumes a signature.
+  if (lock) (lock.opcode === 0xb1 ? checkLockTimeVerify : checkSequenceVerify)(lock.n, ctx.tx, ctx.index);
   let count = 0;
   for (const [i, key] of keys.entries()) {
     // CHECKSIGADD consumes the first key's signature from the TOP, so witness order is reversed.

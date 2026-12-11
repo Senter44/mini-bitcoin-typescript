@@ -1,0 +1,753 @@
+{
+  "source": "Bitcoin Core v32.1 (github.com/bitcoin/bitcoin, master read 2026-12-11): src/test/data/tx_valid.json and tx_invalid.json; real blocks from test/fixtures/segwit.json",
+  "fetchedAt": "2026-12-11",
+  "license": "Bitcoin Core test data: MIT licence, copyright the Bitcoin Core developers",
+  "notes": [
+    "coreVectors: every tx_valid/tx_invalid row whose spent script is \"<number> CHECKLOCKTIMEVERIFY [1]\" or \"<number> CHECKSEQUENCEVERIFY [1]\" with a number of at most 5 bytes. Rows that compute the number (ADD), omit it, use 6 bytes, or leave a false 0 on the stack are left out.",
+    "operand is the decoded script number (decimal). expect is \"ok\" or Core's ScriptErrorString text. disabled: true marks a CSV operand with bit 31 set, which makes the opcode a NOP.",
+    "input is the index of the input that spends the lock script. tx is the raw transaction (no witness).",
+    "Claude checked every row with an implementation written separately from Core's CheckLockTime and CheckSequence: all valid rows pass and all invalid rows fail with the listed error.",
+    "mainnet: every transaction with a nonzero nLockTime in blocks 482683 and 620394. lockIgnored means every input sequence is 0xffffffff, so IsFinalTx ignores the lock time."
+  ],
+  "coreVectors": [
+    {
+      "source": "tx_valid.json line 199",
+      "note": "By-height locks, with argument == 0 and == tx nLockTime",
+      "op": "CLTV",
+      "script": "0 CHECKLOCKTIMEVERIFY 1",
+      "operand": "0",
+      "input": 0,
+      "tx": "010000000100010000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 201",
+      "note": "By-height locks, with argument == 0 and == tx nLockTime",
+      "op": "CLTV",
+      "script": "499999999 CHECKLOCKTIMEVERIFY",
+      "operand": "499999999",
+      "input": 0,
+      "tx": "0100000001000100000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000ff64cd1d",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 203",
+      "note": "By-height locks, with argument == 0 and == tx nLockTime",
+      "op": "CLTV",
+      "script": "0 CHECKLOCKTIMEVERIFY 1",
+      "operand": "0",
+      "input": 0,
+      "tx": "0100000001000100000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000ff64cd1d",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 207",
+      "note": "By-time locks, with argument just beyond tx nLockTime (but within numerical boundaries)",
+      "op": "CLTV",
+      "script": "500000000 CHECKLOCKTIMEVERIFY",
+      "operand": "500000000",
+      "input": 0,
+      "tx": "01000000010001000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000065cd1d",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 209",
+      "note": "By-time locks, with argument just beyond tx nLockTime (but within numerical boundaries)",
+      "op": "CLTV",
+      "script": "4294967295 CHECKLOCKTIMEVERIFY",
+      "operand": "4294967295",
+      "input": 0,
+      "tx": "0100000001000100000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000ffffffff",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 211",
+      "note": "By-time locks, with argument just beyond tx nLockTime (but within numerical boundaries)",
+      "op": "CLTV",
+      "script": "500000000 CHECKLOCKTIMEVERIFY",
+      "operand": "500000000",
+      "input": 0,
+      "tx": "0100000001000100000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000ffffffff",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 215",
+      "note": "Any non-maxint nSequence is fine",
+      "op": "CLTV",
+      "script": "0 CHECKLOCKTIMEVERIFY 1",
+      "operand": "0",
+      "input": 0,
+      "tx": "010000000100010000000000000000000000000000000000000000000000000000000000000000000000feffffff0100000000000000000000000000",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 227",
+      "note": "5 byte non-minimally-encoded arguments are valid",
+      "op": "CLTV",
+      "script": "0x05 0x0000000000 CHECKLOCKTIMEVERIFY 1",
+      "operand": "0",
+      "input": 0,
+      "tx": "010000000100010000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 245",
+      "note": "By-height locks, with argument == 0 and == txin.nSequence",
+      "op": "CSV",
+      "script": "0 CHECKSEQUENCEVERIFY 1",
+      "operand": "0",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 247",
+      "note": "By-height locks, with argument == 0 and == txin.nSequence",
+      "op": "CSV",
+      "script": "65535 CHECKSEQUENCEVERIFY",
+      "operand": "65535",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffff00000100000000000000000000000000",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 249",
+      "note": "By-height locks, with argument == 0 and == txin.nSequence",
+      "op": "CSV",
+      "script": "65535 CHECKSEQUENCEVERIFY",
+      "operand": "65535",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffbf7f0100000000000000000000000000",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 251",
+      "note": "By-height locks, with argument == 0 and == txin.nSequence",
+      "op": "CSV",
+      "script": "0 CHECKSEQUENCEVERIFY 1",
+      "operand": "0",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffbf7f0100000000000000000000000000",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 255",
+      "note": "By-time locks, with argument == 0 and == txin.nSequence",
+      "op": "CSV",
+      "script": "4194304 CHECKSEQUENCEVERIFY",
+      "operand": "4194304",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000000040000100000000000000000000000000",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 257",
+      "note": "By-time locks, with argument == 0 and == txin.nSequence",
+      "op": "CSV",
+      "script": "4259839 CHECKSEQUENCEVERIFY",
+      "operand": "4259839",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffff40000100000000000000000000000000",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 259",
+      "note": "By-time locks, with argument == 0 and == txin.nSequence",
+      "op": "CSV",
+      "script": "4259839 CHECKSEQUENCEVERIFY",
+      "operand": "4259839",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0100000000000000000000000000",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 261",
+      "note": "By-time locks, with argument == 0 and == txin.nSequence",
+      "op": "CSV",
+      "script": "4194304 CHECKSEQUENCEVERIFY",
+      "operand": "4194304",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0100000000000000000000000000",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_valid.json line 265",
+      "note": "Upper sequence with upper sequence is fine",
+      "op": "CSV",
+      "script": "2147483648 CHECKSEQUENCEVERIFY",
+      "operand": "2147483648",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000000000800100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 267",
+      "note": "Upper sequence with upper sequence is fine",
+      "op": "CSV",
+      "script": "4294967295 CHECKSEQUENCEVERIFY",
+      "operand": "4294967295",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000000000800100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 269",
+      "note": "Upper sequence with upper sequence is fine",
+      "op": "CSV",
+      "script": "2147483648 CHECKSEQUENCEVERIFY",
+      "operand": "2147483648",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000feffffff0100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 271",
+      "note": "Upper sequence with upper sequence is fine",
+      "op": "CSV",
+      "script": "4294967295 CHECKSEQUENCEVERIFY",
+      "operand": "4294967295",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000feffffff0100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 273",
+      "note": "Upper sequence with upper sequence is fine",
+      "op": "CSV",
+      "script": "2147483648 CHECKSEQUENCEVERIFY",
+      "operand": "2147483648",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffffff0100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 275",
+      "note": "Upper sequence with upper sequence is fine",
+      "op": "CSV",
+      "script": "4294967295 CHECKSEQUENCEVERIFY",
+      "operand": "4294967295",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffffff0100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 279",
+      "note": "Argument 2^31 with various nSequence",
+      "op": "CSV",
+      "script": "2147483648 CHECKSEQUENCEVERIFY",
+      "operand": "2147483648",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffbf7f0100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 281",
+      "note": "Argument 2^31 with various nSequence",
+      "op": "CSV",
+      "script": "2147483648 CHECKSEQUENCEVERIFY",
+      "operand": "2147483648",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 283",
+      "note": "Argument 2^31 with various nSequence",
+      "op": "CSV",
+      "script": "2147483648 CHECKSEQUENCEVERIFY",
+      "operand": "2147483648",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffffff0100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 287",
+      "note": "Argument 2^32-1 with various nSequence",
+      "op": "CSV",
+      "script": "4294967295 CHECKSEQUENCEVERIFY",
+      "operand": "4294967295",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffbf7f0100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 289",
+      "note": "Argument 2^32-1 with various nSequence",
+      "op": "CSV",
+      "script": "4294967295 CHECKSEQUENCEVERIFY",
+      "operand": "4294967295",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 291",
+      "note": "Argument 2^32-1 with various nSequence",
+      "op": "CSV",
+      "script": "4294967295 CHECKSEQUENCEVERIFY",
+      "operand": "4294967295",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffffff0100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 295",
+      "note": "Argument 3<<31 with various nSequence",
+      "op": "CSV",
+      "script": "0x050000008001 CHECKSEQUENCEVERIFY",
+      "operand": "6442450944",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffbf7f0100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 297",
+      "note": "Argument 3<<31 with various nSequence",
+      "op": "CSV",
+      "script": "0x050000008001 CHECKSEQUENCEVERIFY",
+      "operand": "6442450944",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 299",
+      "note": "Argument 3<<31 with various nSequence",
+      "op": "CSV",
+      "script": "0x050000008001 CHECKSEQUENCEVERIFY",
+      "operand": "6442450944",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffffff0100000000000000000000000000",
+      "expect": "ok",
+      "disabled": true
+    },
+    {
+      "source": "tx_valid.json line 303",
+      "note": "5 byte non-minimally-encoded operandss are valid",
+      "op": "CSV",
+      "script": "0x05 0x0000000000 CHECKSEQUENCEVERIFY 1",
+      "operand": "0",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000",
+      "expect": "ok"
+    },
+    {
+      "source": "tx_invalid.json line 131",
+      "note": "By-height locks, with argument just beyond tx nLockTime",
+      "op": "CLTV",
+      "script": "1 CHECKLOCKTIMEVERIFY",
+      "operand": "1",
+      "input": 0,
+      "tx": "010000000100010000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 133",
+      "note": "By-height locks, with argument just beyond tx nLockTime",
+      "op": "CLTV",
+      "script": "499999999 CHECKLOCKTIMEVERIFY",
+      "operand": "499999999",
+      "input": 0,
+      "tx": "0100000001000100000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000fe64cd1d",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 137",
+      "note": "By-time locks, with argument just beyond tx nLockTime (but within numerical boundaries)",
+      "op": "CLTV",
+      "script": "500000001 CHECKLOCKTIMEVERIFY",
+      "operand": "500000001",
+      "input": 0,
+      "tx": "01000000010001000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000065cd1d",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 139",
+      "note": "By-time locks, with argument just beyond tx nLockTime (but within numerical boundaries)",
+      "op": "CLTV",
+      "script": "4294967295 CHECKLOCKTIMEVERIFY",
+      "operand": "4294967295",
+      "input": 0,
+      "tx": "0100000001000100000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000feffffff",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 149",
+      "note": "Argument negative with by-blockheight nLockTime=0",
+      "op": "CLTV",
+      "script": "-1 CHECKLOCKTIMEVERIFY",
+      "operand": "-1",
+      "input": 0,
+      "tx": "010000000100010000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000",
+      "expect": "Negative locktime"
+    },
+    {
+      "source": "tx_invalid.json line 153",
+      "note": "Argument negative with by-blocktime nLockTime=500,000,000",
+      "op": "CLTV",
+      "script": "-1 CHECKLOCKTIMEVERIFY",
+      "operand": "-1",
+      "input": 0,
+      "tx": "01000000010001000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000065cd1d",
+      "expect": "Negative locktime"
+    },
+    {
+      "source": "tx_invalid.json line 159",
+      "note": "Input locked",
+      "op": "CLTV",
+      "script": "0 CHECKLOCKTIMEVERIFY 1",
+      "operand": "0",
+      "input": 0,
+      "tx": "010000000100010000000000000000000000000000000000000000000000000000000000000000000000ffffffff0100000000000000000000000000",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 165",
+      "note": "Another input being unlocked isn't sufficient; the CHECKLOCKTIMEVERIFY-using input must be unlocked",
+      "op": "CLTV",
+      "script": "0 CHECKLOCKTIMEVERIFY 1",
+      "operand": "0",
+      "input": 0,
+      "tx": "010000000200010000000000000000000000000000000000000000000000000000000000000000000000ffffffff00020000000000000000000000000000000000000000000000000000000000000100000000000000000100000000000000000000000000",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 170",
+      "note": "Argument/tx height/time mismatch, both versions",
+      "op": "CLTV",
+      "script": "0 CHECKLOCKTIMEVERIFY 1",
+      "operand": "0",
+      "input": 0,
+      "tx": "01000000010001000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000065cd1d",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 174",
+      "note": "Argument/tx height/time mismatch, both versions",
+      "op": "CLTV",
+      "script": "499999999 CHECKLOCKTIMEVERIFY",
+      "operand": "499999999",
+      "input": 0,
+      "tx": "01000000010001000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000065cd1d",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 176",
+      "note": "Argument/tx height/time mismatch, both versions",
+      "op": "CLTV",
+      "script": "500000000 CHECKLOCKTIMEVERIFY",
+      "operand": "500000000",
+      "input": 0,
+      "tx": "010000000100010000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 178",
+      "note": "Argument/tx height/time mismatch, both versions",
+      "op": "CLTV",
+      "script": "500000000 CHECKLOCKTIMEVERIFY",
+      "operand": "500000000",
+      "input": 0,
+      "tx": "0100000001000100000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000ff64cd1d",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 182",
+      "note": "Argument 2^32 with nLockTime=2^32-1",
+      "op": "CLTV",
+      "script": "0x050000000001 CHECKLOCKTIMEVERIFY",
+      "operand": "4294967296",
+      "input": 0,
+      "tx": "0100000001000100000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000ffffffff",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 186",
+      "note": "Same, but with nLockTime=2^31-1",
+      "op": "CLTV",
+      "script": "2147483648 CHECKLOCKTIMEVERIFY",
+      "operand": "2147483648",
+      "input": 0,
+      "tx": "0100000001000100000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000ffffff7f",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 220",
+      "note": "By-height locks, with argument just beyond txin.nSequence",
+      "op": "CSV",
+      "script": "1 CHECKSEQUENCEVERIFY",
+      "operand": "1",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 222",
+      "note": "By-height locks, with argument just beyond txin.nSequence",
+      "op": "CSV",
+      "script": "4259839 CHECKSEQUENCEVERIFY",
+      "operand": "4259839",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000feff40000100000000000000000000000000",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 226",
+      "note": "By-time locks, with argument just beyond txin.nSequence (but within numerical boundaries)",
+      "op": "CSV",
+      "script": "4194305 CHECKSEQUENCEVERIFY",
+      "operand": "4194305",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000000040000100000000000000000000000000",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 228",
+      "note": "By-time locks, with argument just beyond txin.nSequence (but within numerical boundaries)",
+      "op": "CSV",
+      "script": "4259839 CHECKSEQUENCEVERIFY",
+      "operand": "4259839",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000feff40000100000000000000000000000000",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 236",
+      "note": "Argument negative with by-blockheight txin.nSequence=0",
+      "op": "CSV",
+      "script": "-1 CHECKSEQUENCEVERIFY",
+      "operand": "-1",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000",
+      "expect": "Negative locktime"
+    },
+    {
+      "source": "tx_invalid.json line 240",
+      "note": "Argument negative with by-blocktime txin.nSequence=CTxIn::SEQUENCE_LOCKTIME_TYPE_FLAG",
+      "op": "CSV",
+      "script": "-1 CHECKSEQUENCEVERIFY",
+      "operand": "-1",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000000040000100000000000000000000000000",
+      "expect": "Negative locktime"
+    },
+    {
+      "source": "tx_invalid.json line 244",
+      "note": "Argument -2 with by-blockheight txin.nSequence=0, even though -2 has the disable flag bit set",
+      "op": "CSV",
+      "script": "-2 CHECKSEQUENCEVERIFY",
+      "operand": "-2",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000",
+      "expect": "Negative locktime"
+    },
+    {
+      "source": "tx_invalid.json line 248",
+      "note": "Argument/tx height/time mismatch, both versions",
+      "op": "CSV",
+      "script": "0 CHECKSEQUENCEVERIFY 1",
+      "operand": "0",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000000040000100000000000000000000000000",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 250",
+      "note": "Argument/tx height/time mismatch, both versions",
+      "op": "CSV",
+      "script": "65535 CHECKSEQUENCEVERIFY",
+      "operand": "65535",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000000040000100000000000000000000000000",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 252",
+      "note": "Argument/tx height/time mismatch, both versions",
+      "op": "CSV",
+      "script": "4194304 CHECKSEQUENCEVERIFY",
+      "operand": "4194304",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 254",
+      "note": "Argument/tx height/time mismatch, both versions",
+      "op": "CSV",
+      "script": "4259839 CHECKSEQUENCEVERIFY",
+      "operand": "4259839",
+      "input": 0,
+      "tx": "020000000100010000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 270",
+      "note": "Failure due to insufficient tx.version (<2)",
+      "op": "CSV",
+      "script": "0 CHECKSEQUENCEVERIFY 1",
+      "operand": "0",
+      "input": 0,
+      "tx": "010000000100010000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000",
+      "expect": "Locktime requirement not satisfied"
+    },
+    {
+      "source": "tx_invalid.json line 272",
+      "note": "Failure due to insufficient tx.version (<2)",
+      "op": "CSV",
+      "script": "4194304 CHECKSEQUENCEVERIFY",
+      "operand": "4194304",
+      "input": 0,
+      "tx": "010000000100010000000000000000000000000000000000000000000000000000000000000000000000000040000100000000000000000000000000",
+      "expect": "Locktime requirement not satisfied"
+    }
+  ],
+  "mainnet": [
+    {
+      "height": 482683,
+      "index": 1,
+      "txid": "ef2346f36c2ddd6f54422bd400a417eb93b19f7a33a943ef2095da3f2acd46cb",
+      "locktime": 482682,
+      "kind": "height",
+      "sequences": [
+        "fffffffe"
+      ],
+      "lockIgnored": false,
+      "blocksBefore": 1
+    },
+    {
+      "height": 482683,
+      "index": 7,
+      "txid": "e5596b990f5f4872fd62e2bc4ae317a80ea43b31434c1b7ae6d73bf876e8dd24",
+      "locktime": 482681,
+      "kind": "height",
+      "sequences": [
+        "fffffffe"
+      ],
+      "lockIgnored": false,
+      "blocksBefore": 2
+    },
+    {
+      "height": 482683,
+      "index": 8,
+      "txid": "6c6a2f0cc4b0d6d41fdf37f4172da4dbdcc5f1b066e43fbf0ff1446f82eb7993",
+      "locktime": 482682,
+      "kind": "height",
+      "sequences": [
+        "fffffffe"
+      ],
+      "lockIgnored": false,
+      "blocksBefore": 1
+    },
+    {
+      "height": 620394,
+      "index": 0,
+      "txid": "6f68bb80a04f7fb3415dc00f593120ffe7bfa6345c09c063c2e1a9e53b6a4330",
+      "locktime": 3395646427,
+      "kind": "time",
+      "sequences": [
+        "ffffffff"
+      ],
+      "lockIgnored": true,
+      "date": "2077-08-08T11:07:07.000Z"
+    },
+    {
+      "height": 620394,
+      "index": 1,
+      "txid": "76115689597a947159d7cda35d7b0984a4458b33378f973873d0359e3911ad4b",
+      "locktime": 620392,
+      "kind": "height",
+      "sequences": [
+        "ffffffff"
+      ],
+      "lockIgnored": true,
+      "blocksBefore": 2
+    },
+    {
+      "height": 620394,
+      "index": 4,
+      "txid": "e644a9d34919a65a9d66642dfbab884192fc44a53faeeb76ccb15e0348f01314",
+      "locktime": 620296,
+      "kind": "height",
+      "sequences": [
+        "fffffffd"
+      ],
+      "lockIgnored": false,
+      "blocksBefore": 98
+    },
+    {
+      "height": 620394,
+      "index": 10,
+      "txid": "ab5101536e1a37d632cdddcb612eb2a1659640d24f2c18ddf9473c4ee29a636f",
+      "locktime": 620391,
+      "kind": "height",
+      "sequences": [
+        "fffffffe"
+      ],
+      "lockIgnored": false,
+      "blocksBefore": 3
+    },
+    {
+      "height": 620394,
+      "index": 11,
+      "txid": "801ff3466c51620d202d1aded0b4b1ad31af0f7944965c15b010b4344597105d",
+      "locktime": 620391,
+      "kind": "height",
+      "sequences": [
+        "fffffffe"
+      ],
+      "lockIgnored": false,
+      "blocksBefore": 3
+    },
+    {
+      "height": 620394,
+      "index": 12,
+      "txid": "12e542eae7c598eb9d413e653ba09195e237b38a441fcb5973a5c6338b46b5e1",
+      "locktime": 620391,
+      "kind": "height",
+      "sequences": [
+        "ffffffff"
+      ],
+      "lockIgnored": true,
+      "blocksBefore": 3
+    },
+    {
+      "height": 620394,
+      "index": 13,
+      "txid": "efd945c06490179c38bbe9b3d808535cde87be970417648bc2f3702f2ad2065d",
+      "locktime": 620392,
+      "kind": "height",
+      "sequences": [
+        "ffffffff"
+      ],
+      "lockIgnored": true,
+      "blocksBefore": 2
+    },
+    {
+      "height": 620394,
+      "index": 16,
+      "txid": "c9e9cd0e857e84320a027f591680c391f1a5aa2fd4f6c267b24db767f3e1fbef",
+      "locktime": 620392,
+      "kind": "height",
+      "sequences": [
+        "fffffffe"
+      ],
+      "lockIgnored": false,
+      "blocksBefore": 2
+    }
+  ]
+}

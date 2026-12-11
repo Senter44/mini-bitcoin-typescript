@@ -13,6 +13,7 @@ import type { NodeState } from './chain.js';
 
 export type PaymentOptions = Readonly<{
   amount: bigint; rate: bigint; payeeScript: Uint8Array; changeScript: Uint8Array;
+  fee?: bigint; locktime?: number; sequence?: number; version?: number;
 }>;
 export type Payment = Readonly<{
   tx: Transaction; coins: readonly Spendable[]; fee: bigint; change: bigint; estimatedVsize: number;
@@ -25,10 +26,12 @@ export function estimateVsize(inputs: number, outputs: number): number {
 
 export function buildPayment(coins: readonly Spendable[], options: PaymentOptions): Payment {
   const { amount, rate, payeeScript, changeScript } = options;
-  if (amount <= 0n || rate < 0n) throw new RangeError('Invalid payment amount or fee rate');
+  if (amount <= 0n || rate < 0n || (options.fee !== undefined && options.fee < 0n)) {
+    throw new RangeError('Invalid payment amount or fee rate');
+  }
   const total = coins.reduce((sum, c) => sum + c.coin.value, 0n);
-  const change = total - amount - BigInt(estimateVsize(coins.length, 2)) * rate;
-  if (!coins.length || total - amount < BigInt(estimateVsize(coins.length, 1)) * rate) {
+  const change = total - amount - (options.fee ?? BigInt(estimateVsize(coins.length, 2)) * rate);
+  if (!coins.length || total - amount < (options.fee ?? BigInt(estimateVsize(coins.length, 1)) * rate)) {
     throw new Error('insufficient funds');
   }
   // Payee then change is convenient here; a real wallet would shuffle outputs for privacy.
@@ -37,9 +40,11 @@ export function buildPayment(coins: readonly Spendable[], options: PaymentOption
   const inputs = coins.map(({ outpoint }) => {
     const [id, index] = outpoint.split(':');
     return { prevTxid: hexToBytes(id!).reverse(), vout: Number(index), scriptSig: new Uint8Array(),
-      sequence: 0xffffffff, witness: [] };
+      sequence: options.sequence ?? 0xffffffff, witness: [] };
   });
-  const tx = parseTransaction(serializeTransaction({ version: 2, inputs, outputs, locktime: 0 })).tx;
+  // Set all signed fields before signing: version, sequence and locktime are committed to.
+  const tx = parseTransaction(serializeTransaction({ version: options.version ?? 2, inputs, outputs,
+    locktime: options.locktime ?? 0 })).tx;
   const owned = new UtxoSet(coins.map(c => [c.outpoint, c.coin]));
   const selected = coins.map(c => Object.freeze({ outpoint: c.outpoint, coin: owned.get(c.outpoint)! }));
   return Object.freeze({ tx, coins: Object.freeze(selected), change: change >= 294n ? change : 0n,

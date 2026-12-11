@@ -9,7 +9,7 @@ import type { Mempool, MempoolEntry } from './mempool.js';
 import type { ChainParams } from './params.js';
 import { ALWAYS_ACTIVE, NEVER_ACTIVE, difficultyInterval } from './params.js';
 import { nextState, signals } from './versionbits.js';
-import { parentMtp } from './clock.js';
+import { parentMtp, lockContext } from './clock.js';
 import { nextWorkRequired } from './difficulty.js';
 import type { DeploymentState } from './versionbits.js';
 import { reject } from './result.js';
@@ -112,7 +112,8 @@ function changeTip(node: NodeState, next: NodeState): Readonly<{ node: NodeState
   // Candidates are pending or from dropped blocks; only newly added blocks can confirm them.
   const confirmed = new Set(added.flatMap(b => b.txids));
   const mempool = rebuildMempool([...candidates, ...returnedCandidates], tip(next).utxos,
-    tip(next).height, next.params, confirmed, segwitStateForChild(next, next.tipHash) === 'ACTIVE');
+    tip(next).height, next.params, confirmed, segwitStateForChild(next, next.tipHash) === 'ACTIVE',
+    lockContext(next, next.tipHash));
   const returned = returnedCandidates.map(txid).filter(id => mempool.has(id) && !node.mempool.has(id));
   return { node: Object.freeze({ ...next, mempool }), result: Object.freeze({ ok: true,
     hash: next.tipHash, tipChanged: true, dropped: Object.freeze(dropped.map(b => b.hash)),
@@ -130,7 +131,7 @@ function connect(node: NodeState, block: Block): Readonly<{ node: NodeState; res
   });
   if (!checked.ok) return { node, result: checked };
   const valid = checkBlockTransactions(block, parent.utxos, parent.height + 1,
-    node.params, segwit === 'ACTIVE');
+    node.params, segwit === 'ACTIVE', lockContext(node, parent.hash));
   if (!valid.ok) return { node, result: valid };
   const hash = blockHash(block.header);
   const stored = Object.freeze({ hash, parent: parent.hash, height: parent.height + 1, block,
@@ -170,9 +171,12 @@ export function acceptTransaction(
   } catch { return { node, result: reject('decode-failed', 'The transaction bytes cannot be parsed.') }; }
   const head = tip(node);
   const checked = checkRelay(parsed.tx, node.mempool, head.utxos, head.height + 1, node.params,
-    segwitStateForChild(node, node.tipHash) === 'ACTIVE');
+    segwitStateForChild(node, node.tipHash) === 'ACTIVE',
+    { replace: true, lock: lockContext(node, node.tipHash) });
   if (!checked.ok) return { node, result: checked };
-  const mempool = new SnapshotMap([...node.mempool, [checked.entry.id, checked.entry] as const]);
+  const replaced = new Set(checked.replaced);
+  const mempool = new SnapshotMap([...node.mempool].filter(([id]) => !replaced.has(id))
+    .concat([[checked.entry.id, checked.entry]]));
   return { node: Object.freeze({ ...node, mempool }), result: { ok: true } };
 }
 
