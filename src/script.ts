@@ -43,6 +43,10 @@ export function isP2SH(script: Uint8Array): boolean {
   return script.length === 23 && script[0] === 0xa9 && script[1] === 20 && script[22] === 0x87;
 }
 
+export function isP2TR(script: Uint8Array): boolean {
+  return script.length === 34 && script[0] === 0x51 && script[1] === 32;
+}
+
 export function witnessProgram(
   script: Uint8Array,
 ): Readonly<{ version: number; program: Uint8Array }> | null {

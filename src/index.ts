@@ -37,3 +37,8 @@ export * from './sim/upgrade.js';
 export * from './sim/difficulty.js';
 export * from './sim/clock.js';
 export * from './sim/difficulty-story.js';
+export * from './schnorr.js';
+export * from './taproot.js';
+export * from './verify-taproot.js';
+export * from './sim/taproot-wallet.js';
+export * from './sim/taproot-story.js';

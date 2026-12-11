@@ -48,9 +48,11 @@ export function checkSpends(
   }
   const fee = total - tx.outputs.reduce((sum, o) => sum + o.value, 0n);
   if (fee < 0n) return reject('bad-txns-in-belowout', 'Outputs exceed the value of the input coins.');
+  // Taproot commits to every spent amount and script, in input order, from this UTXO snapshot.
+  const prevouts = tx.inputs.map(input => set.get(outpointKey(input))!);
   for (let i = 0; i < tx.inputs.length; i++) {
     // Trap 5: values come only from this snapshot, and scripts are always verified without a cache.
-    const checked = verifySpend(tx, i, set.get(outpointKey(tx.inputs[i]!))!, { witness: witnessActive });
+    const checked = verifySpend(tx, i, prevouts[i]!, { witness: witnessActive, prevouts });
     if (!checked.ok) return reject('script-verify-failed', `Input ${i} failed script verification.`);
   }
   return { ok: true, fee };

@@ -1,7 +1,8 @@
-import { hash256 } from './hash.js';
+import { hash256, sha256 } from './hash.js';
+import { taggedHash } from './schnorr.js';
 import { parseScript } from './script.js';
 import { serializeWithoutWitness } from './transaction.js';
-import type { Transaction } from './transaction.js';
+import type { Transaction, TxOutput } from './transaction.js';
 import { concat, writeU32LE, writeU64LE, writeCompactSize } from './writer.js';
 
 export const SIGHASH_ALL = 0x01;
@@ -57,4 +58,58 @@ export function segwitSighash(
   return hash256(concat(writeU32LE(tx.version >>> 0), prevouts, sequences, outpoint(input),
     writeCompactSize(BigInt(scriptCode.length)), scriptCode, writeU64LE(amount), writeU32LE(input.sequence),
     outputs, writeU32LE(tx.locktime), writeU32LE(hashType)));
+}
+
+export type TaprootSigOptions = Readonly<{ annex?: Uint8Array; leafHash?: Uint8Array }>;
+const sizedScript = (script: Uint8Array) => concat(writeCompactSize(BigInt(script.length)), script);
+
+function taprootArguments(
+  tx: Transaction, index: number, prevouts: readonly TxOutput[], hashType: number, options: TaprootSigOptions,
+): void {
+  if (![0, 1, 2, 3, 0x81, 0x82, 0x83].includes(hashType)) throw new RangeError('Invalid Taproot hash type');
+  if (!Number.isInteger(index) || index < 0 || index >= tx.inputs.length) {
+    throw new RangeError('Invalid input index');
+  }
+  if (prevouts.length !== tx.inputs.length) throw new RangeError('Taproot needs every spent output');
+  // Unlike legacy and BIP 143, SINGLE with no matching output is an error.
+  if ((hashType & 3) === 3 && index >= tx.outputs.length) throw new RangeError('SINGLE needs an output');
+  if (options.leafHash !== undefined && options.leafHash.length !== 32) {
+    throw new RangeError('Leaf hash must be 32 bytes');
+  }
+}
+
+/** BIP 341 SigMsg, INCLUDING epoch 0, matching the published wallet vectors. */
+export function taprootSigMsg(
+  tx: Transaction, index: number, prevouts: readonly TxOutput[], hashType = 0,
+  options: TaprootSigOptions = {},
+): Uint8Array {
+  taprootArguments(tx, index, prevouts, hashType, options);
+  const base = hashType === 0 ? 1 : hashType & 3;
+  const anyone = (hashType & 0x80) !== 0;
+  const parts = [new Uint8Array([0, hashType]), writeU32LE(tx.version >>> 0), writeU32LE(tx.locktime)];
+  // Every aggregate is SINGLE SHA-256, including each script's CompactSize length.
+  if (!anyone) parts.push(sha256(concat(...tx.inputs.map(outpoint))),
+    sha256(concat(...prevouts.map(o => writeU64LE(o.value)))),
+    sha256(concat(...prevouts.map(o => sizedScript(o.scriptPubKey)))),
+    sha256(concat(...tx.inputs.map(i => writeU32LE(i.sequence)))));
+  if (base === 1) parts.push(sha256(concat(...tx.outputs.map(outputBytes))));
+  const { annex, leafHash } = options;
+  parts.push(new Uint8Array([2 * Number(leafHash !== undefined) + Number(annex !== undefined)]));
+  const input = tx.inputs[index]!;
+  const coin = prevouts[index]!;
+  if (anyone) parts.push(outpoint(input), writeU64LE(coin.value),
+    sizedScript(coin.scriptPubKey), writeU32LE(input.sequence));
+  else parts.push(writeU32LE(index));
+  if (annex !== undefined) parts.push(sha256(sizedScript(annex)));
+  if (base === 3) parts.push(sha256(outputBytes(tx.outputs[index]!)));
+  // No OP_CODESEPARATOR in our templates: key_version=0, codesep_pos=0xffffffff.
+  if (leafHash !== undefined) parts.push(leafHash, new Uint8Array([0]), writeU32LE(0xffffffff));
+  return concat(...parts);
+}
+
+export function taprootSighash(
+  tx: Transaction, index: number, prevouts: readonly TxOutput[], hashType = 0,
+  options: TaprootSigOptions = {},
+): Uint8Array {
+  return taggedHash('TapSighash', taprootSigMsg(tx, index, prevouts, hashType, options));
 }

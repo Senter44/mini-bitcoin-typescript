@@ -115,3 +115,8 @@ export function p2wpkhAddress(compressedKey: Uint8Array, network: Network): stri
 export function p2wshAddress(witnessScript: Uint8Array, network: Network): string {
   return encodeAddress({ type: 'witness', version: 0, program: sha256(witnessScript) }, network);
 }
+
+export function p2trAddress(outputKey: Uint8Array, network: Network): string {
+  if (outputKey.length !== 32) throw new RangeError('Taproot output key must be 32 bytes');
+  return encodeAddress({ type: 'witness', version: 1, program: outputKey }, network);
+}

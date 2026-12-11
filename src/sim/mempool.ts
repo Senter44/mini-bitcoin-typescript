@@ -1,4 +1,4 @@
-import { isP2PKH, witnessProgram } from '../script.js';
+import { isP2PKH, isP2TR, witnessProgram } from '../script.js';
 import { txid, vsize, weight } from '../transaction.js';
 import type { Transaction } from '../transaction.js';
 import { hasWitness } from './block-rules.js';
@@ -16,6 +16,7 @@ export type Mempool = ReadonlyMap<string, MempoolEntry>;
 
 export function dustThreshold(script: Uint8Array): bigint {
   if (isP2PKH(script)) return 546n;
+  if (isP2TR(script)) return 330n; // Core: (43-byte output + 67-byte discounted input) * 3.
   const program = witnessProgram(script);
   return program?.version === 0 && program.program.length === 20 ? 294n : 0n;
 }

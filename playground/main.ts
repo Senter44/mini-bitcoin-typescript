@@ -9,6 +9,7 @@ import { addressesSection } from './ui/addresses.js';
 import { journeySection } from './ui/journey.js';
 import { upgradeSection } from './ui/upgrade.js';
 import { difficultySection } from './ui/difficulty.js';
+import { taprootSection } from './ui/taproot.js';
 
 function themeButton(): HTMLButtonElement {
   const button = el('button', {
@@ -43,7 +44,7 @@ function topbar(): HTMLElement {
   const links = [
     ['keys', 'Keys'], ['sign', 'Sign'], ['transaction', 'Transaction'],
     ['blocks', 'Blocks'], ['mine', 'Mine'], ['addresses', 'Addresses'], ['journey', 'Journey'],
-    ['upgrade', 'Upgrade'], ['difficulty', 'Difficulty'],
+    ['upgrade', 'Upgrade'], ['difficulty', 'Difficulty'], ['taproot', 'Taproot'],
   ] as const;
   return el(
     'header',
@@ -103,6 +104,7 @@ function mount(): void {
       journeySection(),
       upgradeSection(),
       difficultySection(),
+      taprootSection(),
     ),
     el(
       'footer',

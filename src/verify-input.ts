@@ -3,7 +3,8 @@ import { decodeDER } from './der.js';
 import { verify } from './ecdsa.js';
 import { hash160, sha256 } from './hash.js';
 import { decodePoint } from './keys.js';
-import { isP2PK, isP2PKH, isP2SH, parseScript, parseMultisig, witnessProgram } from './script.js';
+import { isP2PK, isP2PKH, isP2SH, isP2TR, parseScript, parseMultisig, witnessProgram } from './script.js';
+import { verifyTaproot } from './verify-taproot.js';
 import { legacySighash, segwitSighash } from './sighash.js';
 import { txid } from './transaction.js';
 import type { Transaction, TxOutput } from './transaction.js';
@@ -80,13 +81,21 @@ function checkWitness(tx: Transaction, index: number, script: Uint8Array, amount
   checkTemplate(code, args, sig => segwitSighash(tx, index, code, amount, sig.at(-1)!), true);
 }
 
-function checkSpend(tx: Transaction, index: number, prevout: TxOutput, witness: boolean) {
+type SpendOptions = Readonly<{ witness?: boolean; prevouts?: readonly TxOutput[] }>;
+
+function checkSpend(tx: Transaction, index: number, prevout: TxOutput, options: SpendOptions) {
+  const witness = options.witness ?? true;
   const input = tx.inputs[index]!;
   let script = prevout.scriptPubKey;
   if (witnessProgram(script)) {
     if (input.scriptSig.length !== 0) throw new Error('Native witness scriptSig must be empty');
     // Before activation, these scripts are anyone-can-spend; ignore the witness stack entirely.
-    if (witness) checkWitness(tx, index, script, prevout.value);
+    if (witness && isP2TR(script)) {
+      if (!options.prevouts || options.prevouts.length !== tx.inputs.length) {
+        throw new Error('Taproot needs every spent output');
+      }
+      verifyTaproot(tx, index, script.slice(2), options.prevouts);
+    } else if (witness) checkWitness(tx, index, script, prevout.value);
     return;
   }
   let stack = pushes(input.scriptSig);
@@ -96,6 +105,7 @@ function checkSpend(tx: Transaction, index: number, prevout: TxOutput, witness: 
       throw new Error('RedeemScript hash160 mismatch');
     }
     if (witnessProgram(redeem)) {
+      // Wrapped v1 is NOT Taproot; checkWitness intentionally still rejects nonzero versions.
       if (!same(input.scriptSig, concat(new Uint8Array([redeem.length]), redeem))) {
         throw new Error('Wrapped witness scriptSig must be exactly one canonical redeemScript push');
       }
@@ -115,13 +125,13 @@ function failure(error: unknown): InputVerification {
 
 /** Template verification only, not UTXO availability or a general script interpreter. */
 export function verifySpend(
-  tx: Transaction, inputIndex: number, prevout: TxOutput, options = { witness: true },
+  tx: Transaction, inputIndex: number, prevout: TxOutput, options: SpendOptions = { witness: true },
 ): InputVerification {
   try {
     if (!Number.isInteger(inputIndex) || inputIndex < 0 || inputIndex >= tx.inputs.length) {
       throw new RangeError('Invalid input index');
     }
-    checkSpend(tx, inputIndex, prevout, options.witness);
+    checkSpend(tx, inputIndex, prevout, options);
     return { ok: true };
   } catch (error) { return failure(error); }
 }

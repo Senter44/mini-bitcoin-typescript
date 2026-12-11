@@ -1,0 +1,23 @@
+#taproot .data-row code, #taproot p, #taproot h4 { overflow-wrap: anywhere; white-space: normal; }
+#taproot button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.taproot-picture { border: 1px solid #8886; border-radius: .5rem; padding: 1rem; min-width: 0; }
+.taproot-leaves, .taproot-spends {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem;
+}
+.taproot-spends { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 1rem 0; }
+.taproot-leaf, .taproot-spend { border: 1px solid #8886; padding: .75rem; min-width: 0; }
+.taproot-leaf.shown { border: 2px solid #358d9d; }
+.taproot-size { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: .5rem; }
+.taproot-track { background: #8882; min-height: 1rem; margin: .25rem 0; }
+.taproot-track span { display: block; height: 100%; min-height: 1rem; background: #358d9d; }
+.taproot-checks { display: flex; flex-wrap: wrap; gap: .75rem; }
+.taproot-checks > div { flex: 1 1 15rem; min-width: 0; max-width: 100%; }
+.taproot-checks button { width: 100%; }
+#taproot progress { max-width: 100%; }
+@media (max-width: 800px) {
+  .taproot-spends { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 500px) {
+  .taproot-leaves, .taproot-size { grid-template-columns: minmax(0, 1fr); }
+}
+/* No animations or transitions; reduced motion uses the same static presentation. */

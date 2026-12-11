@@ -24,6 +24,7 @@
 | 8 | Simulated network: wallet, mempool, miner, node checks, reorg | BIP 143 signature reproduced, real coinbases' reward + fees, full journey test |
 | 9 | Soft and hard forks: BIP 9 voting, old vs new nodes, chain split | Core's version-bits rules, SegWit and Taproot activation heights, full upgrade test |
 | 10 | Difficulty and time: retargeting, timestamp rules, time-warp attack | Core's retarget formula and compact rounding, two real mainnet retargets, full difficulty story test |
+| 11 | Taproot: Schnorr signatures, bc1p addresses, key and script paths | all 19 BIP 340 vectors, BIP 341's 7 trees and 7 key-path signatures, two mainnet Taproot spends from block 709,635, full Taproot story test |
 
 ## Finish line
 Public repo, milestones 1–5 green in CI, README with a diagram of "bytes → transaction → signature check",
@@ -40,7 +41,10 @@ links to your bitcoin-ecc pages for the math.
 
 ## Status
 
-Milestones 1-10 are implemented. The difficulty simulation follows changing hashrate, bounded retargets,
+Milestones 1-11 are implemented. Taproot adds BIP 340 Schnorr signatures, BIP 341 key tweaking,
+bech32m addresses, key-path spending and two BIP 342 script templates. One deterministic address hides
+Alice's key path, a backup key, and a Carol + Dave leaf; all three paths are mined and verified.
+The difficulty simulation follows changing hashrate, bounded retargets,
 timestamp rules and a time-warp attack rejected by a second node with testnet4's BIP 94 fix.
 The rule-upgrade simulation replays miner voting, SegWit activation,
 an old miner's rejected theft, a healed soft fork, and a permanent larger-block chain split.
@@ -74,12 +78,14 @@ DER decoder; no historic lax decoder is needed. High-s signatures remain valid.
 This educational implementation is not constant-time and must not be used with
 real keys. It is not a full consensus validator: input verification checks a
 supplied previous transaction, not whether its output is unspent. General script execution,
-OP_CODESEPARATOR execution, and Taproot spends are unsupported. Legacy inputs support only
+and OP_CODESEPARATOR execution are unsupported. Legacy inputs support only
 SIGHASH_ALL; witness v0 supports ALL, NONE and SINGLE, with or without ANYONECANPAY.
 The low-level BIP 143 API accepts a caller-prepared scriptCode (no length prefix).
 P2WSH verification supports multisig and P2PK scripts and requires compressed witness keys.
 Witness address encoding/decoding
-supports versions 0-16; Taproot key tweaking is not implemented.
+supports versions 0-16. Taproot verification supports all seven hash types, annexes and Merkle proofs;
+the simulation wallet signs DEFAULT only. Taproot needs every input's spent output in input order.
+Unless ANYONECANPAY is used, signatures commit to every input's amount and scriptPubKey.
 Block parsing checks syntax and complete consumption;
 callers separately compare the computed merkle root and call `checkProofOfWork`.
 The standalone proof-of-work check does not verify contextual difficulty; simulation nodes do.
@@ -99,6 +105,7 @@ npm run play -- segwit              # txid/wtxid, witness mutation, weight and s
 npm run play -- journey             # one payment, three nodes, mining, a fork, and seven rejected cheats
 npm run play -- upgrade             # miner voting, SegWit activation, soft fork and permanent hard fork
 npm run play -- difficulty          # retargets, two clocks, miner departures and a time-warp attack
+npm run play -- taproot             # one address, three spending paths, seven rejected cheats
 npm run play -- mine 20             # mine a toy block; each extra zero bit doubles the time
 npm run repl                        # a Node prompt with every function loaded
 ```
@@ -128,6 +135,21 @@ This simulation uses 16-block periods, a 9,600-second timespan, and hashrate mea
 The honest miner uses `max(MTP + 1, clock)`; the warp miner alternates minimal timestamps with a
 future-limit timestamp at each period's end. The second node enforces BIP 94's boundary timestamp
 rule. Earlier experiments keep fixed difficulty and their original bytes.
+
+Experiment 10, **Taproot**, shares `taprootSteps()` with the CLI and tests. Start yields after every
+setup block; Back and Next explain the keys, tree, address, funding, spending and rule checks.
+The address picture labels shown data, hidden scripts and sibling hashes; each spend card can select
+its disclosure view. Size bars show P2WPKH 110 vB versus key path 99, backup 125 and two-key leaf 150.
+Fees are exactly 10 sat/vB. The seven checks use the unchanged node snapshot after block 101.
+Bob's comparison payment is signed to the miner but never sent. Results are in
+[`docs/taproot-results.json`](docs/taproot-results.json).
+
+The key path is smallest and most private: nobody learns a backup tree exists. Script paths reveal
+only the chosen leaf, the internal key and sibling hashes. This toy's two-key leaf is not cheaper
+than P2WSH multisig; MuSig2 key combining, which could hide cooperation inside one signature, is not built.
+Taproot rules follow witness checking (`witness: true`), without another activation parameter.
+Historically Taproot locked in at 687,284 and activated at 709,632; the mainnet fixtures are three
+blocks later. The historical exception at 692,261 is not replayed by this simulation.
 
 ### Simulation limits and next work
 
@@ -160,7 +182,17 @@ This intentionally replays 2016–2017 software. Today's Core buries SegWit at a
 - No sigop limits or scripts beyond the templates supported by `verifySpend`.
 - No BIP 148 (UASF) or BIP 91; the scenario shows only miner voting.
 - No old-node warnings about unknown version bits.
-- No Taproot scripts; only its deployment numbers are tested.
+- No MuSig2, FROST or other key combining; the key path belongs to one person.
+- No unspendable NUMS internal key for script-only outputs.
+- No general tapscript interpreter: only a single x-only CHECKSIG and m-of-n CHECKSIGADD/NUMEQUAL.
+  No OP_SUCCESSx, timelocks, hash locks or OP_CODESEPARATOR; CHECKMULTISIG is disabled in tapscript.
+- No validation-weight budget or other tapscript resource limits. The budget cannot run out for these
+  templates: every nonempty signature adds at least 65 witness bytes but costs only 50 budget units.
+- Unknown leaf/witness versions and P2SH-wrapped v1 are rejected, rather than accepted as
+  anyone-can-spend as Core permits. Taproot applies only to native v1 programs of exactly 32 bytes.
+- No pay-to-anchor outputs; no wallet signing with hash types other than DEFAULT.
+- No Taproot PSBT fields (BIP 371), BIP 86 key derivation, descriptors or batch verification.
+- No replay of Taproot's 2021 Speedy Trial activation; experiment 08 already demonstrates BIP 9 voting.
 - No replay protection (SIGHASH_FORKID) or other Bitcoin Cash rules beyond the modelled fork-block size
   and larger limit. Bob's coin exists on both branches; replay-safe spending is not simulated.
 - No buried-deployment implementation; the simulation deliberately counts votes.

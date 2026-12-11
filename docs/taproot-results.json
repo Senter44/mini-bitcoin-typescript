@@ -1,0 +1,200 @@
+{
+  "id": "checks",
+  "phase": "checks",
+  "milestone": true,
+  "summary": "Seven cheats fail against the unchanged node snapshot after funding.",
+  "height": 104,
+  "blockHash": "00d47cd06ba4104b1cc750f914f4b3032b1a4e4321e31bd8fb106bb20ee3e757",
+  "keys": [
+    {
+      "name": "alice",
+      "x": "fce99b3992439b7e09ed1849287ece726199237e2b0f58e6264dd85949c68e61",
+      "y": "even"
+    },
+    {
+      "name": "backup",
+      "x": "adb73c411bbbe3d67a5ef8c95600688d5abef14ef4caa078eb183acc07519687",
+      "y": "even"
+    },
+    {
+      "name": "carol",
+      "x": "93c722ec7d298cbe07a9e813d809d861610f6e6a6e3d802b7d9be40aca36325d",
+      "y": "even"
+    },
+    {
+      "name": "dave",
+      "x": "6e08465cc9a665125abbc1afea57a44fb8fb2c542d8ac750d19e4aa42ee06f5d",
+      "y": "even"
+    },
+    {
+      "name": "bob",
+      "x": "7b5fbca101a9f34bab49b3cf5bd1a3a44723ab03b3705759f0a3d05a1f26a906",
+      "y": "odd"
+    },
+    {
+      "name": "miner",
+      "x": "7263a4e114540f5c826fa678d5ec172ec5d0c42834df0ed2e57bcb7061db72b9",
+      "y": "even"
+    }
+  ],
+  "tree": {
+    "leafHashes": [
+      "d05c4ef17dc8280a4bc456e556d85dbd504386cd92929f318e7460b007cccc94",
+      "80d8edd3ff50e26366c2331cc717ca6753213f668015317ddad3ac1a7cc5daa3"
+    ],
+    "root": "92a21ab0c95915907d64318c81102664f376ea7d7f1f10291bdf7200314c922f",
+    "scriptBytes": [
+      34,
+      70
+    ],
+    "controlBytes": [
+      65,
+      65
+    ]
+  },
+  "tweak": "1acd741cc0f100f9afbf375ddaf0c9dc6d36f6f06a6305c2813c3c48036ceffd",
+  "outputKey": "42c40be92a2723baaf678e6050658cc5def6008da4eea959da97f2714d468bf5",
+  "parity": 0,
+  "address": "bcrt1pgtzqh6f2yu3m4tm83es9qevvch00vqyd5nh2jkw6jle8zn2x306sx9f0mr",
+  "mainnetAddress": "bc1pgtzqh6f2yu3m4tm83es9qevvch00vqyd5nh2jkw6jle8zn2x306su54x5k",
+  "funding": {
+    "txid": "66106a899be472a9a861f3bd0c09cbc7e9d5c75cce585e2c964f0c09e9ebede9",
+    "witness": [
+      72,
+      33
+    ],
+    "witnessBytes": 108,
+    "weight": 954,
+    "vsize": 239,
+    "fee": "2390",
+    "received": "100000000",
+    "height": 101,
+    "blockHash": "0064b0c44d231e92147d0d04103e10ec8d9503f22d6812c4d583e34304daead1",
+    "change": "4699997610"
+  },
+  "spends": [
+    {
+      "txid": "d315fdef245f3a10a670962362143446c3712912d3f124b050d5392690182438",
+      "witness": [
+        64
+      ],
+      "witnessBytes": 66,
+      "weight": 396,
+      "vsize": 99,
+      "fee": "990",
+      "received": "99999010",
+      "height": 102,
+      "blockHash": "00ea7fcd051b0e0bd6b1aca8a6ffa81f2cbdf786024f2ad3b7ebf07141195ffd",
+      "name": "key-path",
+      "reveal": {
+        "internalKey": "hidden",
+        "backup": "hidden",
+        "twoKeys": "hidden",
+        "explanation": "One signature; nobody learns that a tree exists."
+      }
+    },
+    {
+      "txid": "8d3ae56996e004f1667c071ed867b29dec01fc28860a8e26b072c1fc0a912129",
+      "witness": [
+        64,
+        34,
+        65
+      ],
+      "witnessBytes": 167,
+      "weight": 497,
+      "vsize": 125,
+      "fee": "1250",
+      "received": "99998750",
+      "height": 103,
+      "blockHash": "00686d7f1190cd193b6bff195a76132e93999e796b52e1785d55b068bfc7ff73",
+      "name": "backup-leaf",
+      "reveal": {
+        "internalKey": "shown",
+        "backup": "shown",
+        "twoKeys": "hash only",
+        "explanation": "Backup script, Alice's internal key, and only the hash of Carol + Dave's leaf."
+      }
+    },
+    {
+      "txid": "324cbf945a073a2c4a19fab72ab3e842d2294ae4ab6aa7315da59d23e4b62eeb",
+      "witness": [
+        64,
+        64,
+        70,
+        65
+      ],
+      "witnessBytes": 268,
+      "weight": 598,
+      "vsize": 150,
+      "fee": "1500",
+      "received": "99998500",
+      "height": 104,
+      "blockHash": "00d47cd06ba4104b1cc750f914f4b3032b1a4e4321e31bd8fb106bb20ee3e757",
+      "name": "two-keys-leaf",
+      "reveal": {
+        "internalKey": "shown",
+        "backup": "hash only",
+        "twoKeys": "shown",
+        "explanation": "Carol + Dave's script, Alice's internal key, and only the hash of the backup leaf."
+      }
+    }
+  ],
+  "comparison": {
+    "txid": "2ced95c4c2657f6ac091342ad27d6896c6bd37ad7f244cbd9d729c821c9b93d7",
+    "vsize": 110,
+    "weight": 438,
+    "witnessBytes": 108,
+    "signatureLength": 72
+  },
+  "checks": [
+    {
+      "name": "Flip the signature last bit",
+      "ok": false,
+      "code": "script-verify-failed",
+      "reason": "Invalid Schnorr signature",
+      "unchanged": true
+    },
+    {
+      "name": "Sign the wrong amount",
+      "ok": false,
+      "code": "script-verify-failed",
+      "reason": "Invalid Schnorr signature",
+      "unchanged": true
+    },
+    {
+      "name": "Use an ECDSA signature",
+      "ok": false,
+      "code": "script-verify-failed",
+      "reason": "Invalid Schnorr signature size",
+      "unchanged": true
+    },
+    {
+      "name": "Append DEFAULT byte",
+      "ok": false,
+      "code": "script-verify-failed",
+      "reason": "Invalid Schnorr signature hash type",
+      "unchanged": true
+    },
+    {
+      "name": "Invent a Bob leaf",
+      "ok": false,
+      "code": "script-verify-failed",
+      "reason": "Witness program hash mismatch",
+      "unchanged": true
+    },
+    {
+      "name": "Omit Dave signature",
+      "ok": false,
+      "code": "script-verify-failed",
+      "reason": "Script evaluated without error but finished with a false/empty top stack element",
+      "unchanged": true
+    },
+    {
+      "name": "Cut the control block",
+      "ok": false,
+      "code": "script-verify-failed",
+      "reason": "Invalid Taproot control block size",
+      "unchanged": true
+    }
+  ]
+}
