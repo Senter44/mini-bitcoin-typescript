@@ -32,8 +32,8 @@ function example(script = single, leafVersion = 0xc0) {
   };
   const withStack = (witness: readonly Uint8Array[]): Transaction =>
     ({ ...tx, inputs: [{ ...tx.inputs[0]!, witness }] });
-  const check = (witness: readonly Uint8Array[]) =>
-    verifySpend(withStack(witness), 0, coin, { prevouts: [coin] });
+  const check = (witness: readonly Uint8Array[], policy = false) =>
+    verifySpend(withStack(witness), 0, coin, { prevouts: [coin], policy });
   return { tx, coin, sign, control, check, withStack, root };
 }
 const failed = (reason: string) => ({ ok: false, reason });
@@ -80,7 +80,9 @@ it('checks control size before commitment, parity, internal key and leaf version
     expect(e.check([sig, single, bad])).toEqual(failed('Witness program hash mismatch'));
   }
   const unknown = example(single, 0xc2);
-  expect(unknown.check([single, unknown.control])).toEqual(failed('Unsupported leaf version'));
+  expect(unknown.check([single, unknown.control])).toEqual({ ok: true });
+  expect(unknown.check([single, unknown.control], true)).toEqual({ ok: false, policyOnly: true,
+    reason: 'Taproot version reserved for soft-fork upgrades' });
   expect(e.check([sig, pair, e.control])).toEqual(failed('Witness program hash mismatch'));
 });
 
@@ -104,15 +106,23 @@ it('executes CHECKSIGADD in reversed witness order, including missing, empty and
     .toEqual(failed(FALSE));
 });
 
-it.each([hexToBytes('51'), hexToBytes('5120' + '00'.repeat(32) + '51ae'),
-  concat(single, hexToBytes('20'), key(3n), hexToBytes('ba509c')),
-  concat(single, hexToBytes('20'), key(3n), hexToBytes('ba539c')),
-  concat(single, hexToBytes('20'), key(3n), hexToBytes('ba529d')),
-  concat(single, hexToBytes('20'), key(3n), hexToBytes('ac529c')),
-  concat(hexToBytes('21'), key(2n), hexToBytes('ac')),
-])('rejects unsupported tapscript %s after verifying its commitment', script => {
+it.each([
+  [hexToBytes('51'), null],
+  [hexToBytes('5120' + '00'.repeat(32) + '51ae'), 'OP_CHECKMULTISIG(VERIFY) is not available in tapscript'],
+  [concat(single, hexToBytes('20'), key(3n), hexToBytes('ba509c')), null],
+  ...['ba539c', 'ba529d', 'ac529c'].map(tail =>
+    [concat(single, hexToBytes('20'), key(3n), hexToBytes(tail)),
+      'Operation not valid with the current stack size'] as const),
+  [concat(hexToBytes('21'), key(2n), hexToBytes('ac')), null],
+] as const)('executes arbitrary tapscript %s after verifying its commitment', (script, error) => {
   const e = example(script);
-  expect(e.check([script, e.control])).toEqual(failed('Unsupported tapscript template'));
+  expect(e.check([script, e.control])).toEqual(error ? failed(error) : { ok: true });
+  if (script.includes(0x50)) {
+    expect(e.check([script, e.control], true)).toEqual({ ok: false, policyOnly: true,
+      reason: 'OP_SUCCESSx reserved for soft-fork upgrades' });
+  } else if (!error) {
+    expect(e.check([script, e.control], true)).toEqual({ ok: true });
+  }
 });
 
 it('only routes native v1/32 to Taproot, requires all coins, and preserves preactivation behavior', () => {
@@ -126,10 +136,19 @@ it('only routes native v1/32 to Taproot, requires all coins, and preserves preac
   const input = { ...tx.inputs[0]!, scriptSig: concat(hexToBytes('22'), e.coin.scriptPubKey) };
   const wrappedTx = { ...tx, inputs: [input] };
   expect(verifySpend(wrappedTx, 0, wrapped, { prevouts: [wrapped] }))
-    .toEqual(failed('Unsupported witness version'));
+    .toEqual({ ok: true });
+  expect(verifySpend(wrappedTx, 0, wrapped, { prevouts: [wrapped], policy: true }))
+    .toEqual({ ok: false, policyOnly: true, reason: 'Witness version reserved for soft-fork upgrades' });
   expect(verifySpend(wrappedTx, 0, wrapped, { witness: false })).toEqual({ ok: true });
   for (const scriptPubKey of [concat(hexToBytes('511f'), new Uint8Array(31)),
     concat(hexToBytes('5220'), new Uint8Array(32))]) {
-    expect(verifySpend(tx, 0, { ...e.coin, scriptPubKey })).toEqual(failed('Unsupported witness version'));
+    expect(verifySpend(tx, 0, { ...e.coin, scriptPubKey })).toEqual(failed(FALSE));
+    expect(verifySpend(tx, 0, { ...e.coin, scriptPubKey }, { policy: true })).toEqual(failed(FALSE));
+  }
+  for (const scriptPubKey of [concat(hexToBytes('511f'), new Uint8Array(31).fill(1)),
+    concat(hexToBytes('5220'), new Uint8Array(32).fill(1))]) {
+    expect(verifySpend(tx, 0, { ...e.coin, scriptPubKey })).toEqual({ ok: true });
+    expect(verifySpend(tx, 0, { ...e.coin, scriptPubKey }, { policy: true }))
+      .toEqual({ ok: false, policyOnly: true, reason: 'Witness version reserved for soft-fork upgrades' });
   }
 });

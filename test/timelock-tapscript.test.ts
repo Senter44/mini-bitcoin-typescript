@@ -16,7 +16,7 @@ function spend(script: Uint8Array, options = { sequence: 6, locktime: 125 }) {
     scriptPubKey: concat(hexToBytes('5120'), taprootTweak(internal, tapLeafHash(leaf)).outputKey) };
   const { tx } = buildTaprootSpend({ outpoint: 'ab'.repeat(32) + ':0', coin }, payee, 10n,
     { kind: 'script', leaf, control: controlBlock(internal, leaf, []), keys: [2n] }, options);
-  return { tx, verify: (t = tx) => verifySpend(t, 0, coin, { prevouts: [coin] }) };
+  return { tx, verify: (t = tx, policy = false) => verifySpend(t, 0, coin, { prevouts: [coin], policy }) };
 }
 
 it.each(['after-height', 'after-blocks'] as const)('verifies %s before signatures', kind => {
@@ -41,10 +41,24 @@ it.each(['after-height', 'after-blocks'] as const)('verifies %s before signature
   }
 });
 
-it('rejects nonminimal numbers and reports negative numbers before signature errors', () => {
-  for (const number of ['0106', '027d00', '4c0106', '06000000000000', '61']) {
+it('runs nonminimal lock pushes in blocks, enforces relay minimality and preserves error order', () => {
+  for (const number of ['0106', '4c0106']) {
     const s = spend(concat(hexToBytes(number + 'b27520'), backup, hexToBytes('ac')));
-    expect(s.verify()).toEqual({ ok: false, reason: 'Unsupported tapscript template' });
+    expect(s.verify()).toEqual({ ok: true });
+    expect(s.verify(s.tx, true)).toEqual({ ok: false, policyOnly: true,
+      reason: 'Data push larger than necessary' });
+  }
+  const nonminimal = spend(concat(hexToBytes('027d00b17520'), backup, hexToBytes('ac')));
+  expect(nonminimal.verify()).toEqual({ ok: true });
+  expect(nonminimal.verify(nonminimal.tx, true)).toEqual({ ok: false, policyOnly: true,
+    reason: 'Script number overflowed or is non-minimally encoded' });
+  const relative = spend(concat(hexToBytes('027d00b27520'), backup, hexToBytes('ac')));
+  expect(relative.verify()).toEqual({ ok: false, reason: 'Locktime requirement not satisfied' });
+  expect(relative.verify(relative.tx, true))
+    .toEqual({ ok: false, reason: 'Locktime requirement not satisfied' });
+  for (const number of ['06000000000000', '61']) {
+    const s = spend(concat(hexToBytes(number + 'b27520'), backup, hexToBytes('ac')));
+    expect(s.verify()).toEqual({ ok: false, reason: 'Script number overflowed or is non-minimally encoded' });
   }
   for (const kind of ['after-height', 'after-blocks'] as const) {
     const s = spend(tapscriptTimelock(kind, -1n, backup));

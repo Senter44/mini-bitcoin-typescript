@@ -1,6 +1,6 @@
 import { hash256, sha256 } from './hash.js';
 import { taggedHash } from './schnorr.js';
-import { parseScript } from './script.js';
+import { findAndDelete } from './interpreter/script-code.js';
 import { serializeWithoutWitness } from './transaction.js';
 import type { Transaction, TxOutput } from './transaction.js';
 import { concat, writeU32LE, writeU64LE, writeCompactSize } from './writer.js';
@@ -10,19 +10,22 @@ export const SIGHASH_ALL = 0x01;
 export function legacySighash(
   tx: Transaction, inputIndex: number, scriptCode: Uint8Array, hashType: number,
 ): Uint8Array {
-  if (hashType !== SIGHASH_ALL) throw new RangeError('Only SIGHASH_ALL (0x01) is supported');
   if (!Number.isInteger(inputIndex) || inputIndex < 0 || inputIndex >= tx.inputs.length) {
     throw new RangeError('Invalid input index');
   }
-  // A 0xab inside pushed data is NOT an OP_CODESEPARATOR instruction.
-  if (parseScript(scriptCode).some((op) => op.kind === 'opcode' && op.opcode === 0xab)) {
-    throw new Error('OP_CODESEPARATOR not supported');
-  }
+  const base = hashType & 0x1f;
+  // The historic SINGLE bug returns one in internal byte order without hashing anything.
+  if (base === 3 && inputIndex >= tx.outputs.length) return new Uint8Array([1, ...new Uint8Array(31)]);
+  const code = findAndDelete(scriptCode, new Uint8Array([0xab])).script;
   const inputs = tx.inputs.map((input, i) => ({
-    ...input, scriptSig: i === inputIndex ? scriptCode : new Uint8Array(),
+    ...input, scriptSig: i === inputIndex ? code : new Uint8Array(),
+    sequence: i !== inputIndex && (base === 2 || base === 3) ? 0 : input.sequence,
   }));
+  const outputs = base === 2 ? [] : base === 3 ? tx.outputs.slice(0, inputIndex + 1).map((o, i) =>
+    i === inputIndex ? o : { value: 0xffffffffffffffffn, scriptPubKey: new Uint8Array() }) : tx.outputs;
   // Legacy inputs in a mixed SegWit transaction must NEVER include witnesses in their sighash.
-  return hash256(concat(serializeWithoutWitness({ ...tx, inputs }), writeU32LE(hashType)));
+  return hash256(concat(serializeWithoutWitness({ ...tx, outputs,
+    inputs: hashType & 128 ? [inputs[inputIndex]!] : inputs }), writeU32LE(hashType >>> 0)));
 }
 
 const ZERO = new Uint8Array(32);
@@ -41,26 +44,28 @@ function hashParts(parts: readonly Uint8Array[]): Uint8Array {
 export function segwitSighash(
   tx: Transaction, inputIndex: number, scriptCode: Uint8Array, amount: bigint, hashType: number,
 ): Uint8Array {
-  if (![1, 2, 3, 0x81, 0x82, 0x83].includes(hashType)) throw new RangeError('Unsupported witness hash type');
   if (!Number.isInteger(inputIndex) || inputIndex < 0 || inputIndex >= tx.inputs.length) {
     throw new RangeError('Invalid input index');
   }
   const base = hashType & 0x1f;
   const anyone = (hashType & 0x80) !== 0;
   const prevouts = anyone ? ZERO : hashParts(tx.inputs.map(outpoint));
-  const sequences = anyone || base !== 1 ? ZERO : hashParts(tx.inputs.map(i => writeU32LE(i.sequence)));
+  const sequences = anyone || base === 2 || base === 3
+    ? ZERO : hashParts(tx.inputs.map(i => writeU32LE(i.sequence)));
   // SINGLE beyond the output list uses zero hashOutputs, not the legacy "return 1" quirk.
-  const outputs = base === 1 ? hashParts(tx.outputs.map(outputBytes))
+  const outputs = base !== 2 && base !== 3 ? hashParts(tx.outputs.map(outputBytes))
     : base === 3 && inputIndex < tx.outputs.length ? hashParts([outputBytes(tx.outputs[inputIndex]!)]) : ZERO;
   const input = tx.inputs[inputIndex]!;
   // Outpoints stay in internal order. Amount is 8-byte LE; hash type is 4-byte LE.
   // Unlike legacy, BIP 143 commits to the value of the output being spent.
   return hash256(concat(writeU32LE(tx.version >>> 0), prevouts, sequences, outpoint(input),
     writeCompactSize(BigInt(scriptCode.length)), scriptCode, writeU64LE(amount), writeU32LE(input.sequence),
-    outputs, writeU32LE(tx.locktime), writeU32LE(hashType)));
+    outputs, writeU32LE(tx.locktime), writeU32LE(hashType >>> 0)));
 }
 
-export type TaprootSigOptions = Readonly<{ annex?: Uint8Array; leafHash?: Uint8Array }>;
+export type TaprootSigOptions = Readonly<{
+  annex?: Uint8Array; leafHash?: Uint8Array; codeSeparatorPosition?: number;
+}>;
 const sizedScript = (script: Uint8Array) => concat(writeCompactSize(BigInt(script.length)), script);
 
 function taprootArguments(
@@ -102,8 +107,9 @@ export function taprootSigMsg(
   else parts.push(writeU32LE(index));
   if (annex !== undefined) parts.push(sha256(sizedScript(annex)));
   if (base === 3) parts.push(sha256(outputBytes(tx.outputs[index]!)));
-  // No OP_CODESEPARATOR in our templates: key_version=0, codesep_pos=0xffffffff.
-  if (leafHash !== undefined) parts.push(leafHash, new Uint8Array([0]), writeU32LE(0xffffffff));
+  // Tapscript commits to opcode index, not byte offset; default means no executed separator.
+  if (leafHash !== undefined) parts.push(leafHash, new Uint8Array([0]),
+    writeU32LE(options.codeSeparatorPosition ?? 0xffffffff));
   return concat(...parts);
 }
 

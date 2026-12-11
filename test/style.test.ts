@@ -12,11 +12,17 @@ function sourceFiles(directory: string): string[] {
   });
 }
 
-it('keeps playground, hash and playground-test lines within 110 characters', () => {
-  const files = [
+const files = [
     ...sourceFiles(join(root, 'playground')),
     ...sourceFiles(join(root, 'src/hashes')),
     ...sourceFiles(join(root, 'src/sim')),
+    ...sourceFiles(join(root, 'src/interpreter')),
+    join(root, 'src/htlc.ts'),
+    join(root, 'scripts/htlc.ts'),
+    join(root, 'docs/htlc-results.json'),
+    join(root, 'THIRD_PARTY_NOTICES.md'),
+    join(root, 'playground/ui/htlc.css'),
+    ...sourceFiles(join(root, 'test')).filter(file => /[\\/](htlc-|script-)/.test(file)),
     ...sourceFiles(join(root, 'test')).filter(file => /[\\/]sim-/.test(file)),
     join(root, 'scripts/journey.ts'),
     join(root, 'scripts/upgrade.ts'),
@@ -50,7 +56,8 @@ it('keeps playground, hash and playground-test lines within 110 characters', () 
       return join(root, `test/${name}.test.ts`);
     }),
     join(root, 'playground/styles.css'),
-  ];
+];
+it('keeps playground, hash and playground-test lines within 110 characters', () => {
   const violations: string[] = [];
   for (const file of files) {
     readFileSync(file, 'utf8').split(/\r?\n/u).forEach((line, index) => {

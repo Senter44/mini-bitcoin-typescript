@@ -73,7 +73,8 @@ export function checkRelay(
       options.lock.height, options.lock.parentMtp)) {
     return reject('non-BIP68-final', 'The input relative locks have not passed for the next block.');
   }
-  const checked = checkSpends(tx, coins, spendHeight, params, params.ruleset === 'segwit' && witnessActive);
+  const checked = checkSpends(tx, coins, spendHeight, params,
+    params.ruleset === 'segwit' && witnessActive, true);
   if (!checked.ok) return checked;
   if (checked.fee < BigInt(vsize(tx))) {
     return reject('min relay fee not met', 'The fee is below one sat per vB.');

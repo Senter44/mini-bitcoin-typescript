@@ -36,7 +36,7 @@ export function checkTransaction(tx: Transaction): Check {
 }
 
 export function checkSpends(
-  tx: Transaction, set: UtxoSet, height: number, params: ChainParams, witnessActive = true,
+  tx: Transaction, set: UtxoSet, height: number, params: ChainParams, witnessActive = true, policy = false,
 ): Readonly<{ ok: true; fee: bigint }> | Rejection {
   let total = 0n;
   for (const input of tx.inputs) {
@@ -54,8 +54,10 @@ export function checkSpends(
   const prevouts = tx.inputs.map(input => set.get(outpointKey(input))!);
   for (let i = 0; i < tx.inputs.length; i++) {
     // Trap 5: values come only from this snapshot, and scripts are always verified without a cache.
-    const checked = verifySpend(tx, i, prevouts[i]!, { witness: witnessActive, prevouts });
-    if (!checked.ok) return reject('script-verify-failed', `Input ${i} failed script verification.`);
+    const checked = verifySpend(tx, i, prevouts[i]!, { witness: witnessActive, prevouts, policy });
+    if (!checked.ok) return checked.policyOnly
+      ? reject('non-mandatory-script-verify-flag', `Input ${i} breaks a relay rule, not a consensus rule.`)
+      : reject('script-verify-failed', `Input ${i} failed script verification.`);
   }
   return { ok: true, fee };
 }

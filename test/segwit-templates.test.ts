@@ -52,7 +52,7 @@ it('handles SINGLE without a matching output using the full BIP 143 preimage', (
   expect(segwitSighash(tx, 0, p2pk, 123n, 0x83)).toEqual(expected);
   expect(expected).not.toEqual(concat(hexToBytes('01'), new Uint8Array(31)));
   for (const hashType of [0, 4, 0x80, 0x84, 0x101]) {
-    expect(() => segwitSighash(tx, 0, p2pk, 123n, hashType)).toThrow(/hash type/i);
+    expect(segwitSighash(tx, 0, p2pk, 123n, hashType)).toHaveLength(32);
   }
   for (const index of [-1, NaN, 0.5, tx.inputs.length]) {
     expect(() => segwitSighash(tx, index, p2pk, 123n, 1)).toThrow(/index/i);
@@ -84,19 +84,32 @@ it('rejects a 2-of-1 multisig script that has one real key', () => {
   expect(parseMultisig(script('51'))).toEqual({ m: 1, keys: [key] });
 });
 
-it('rejects unsupported witness programs, scripts and uncompressed P2WSH keys', () => {
+it('executes general scripts and separates witness consensus from compressed-key relay policy', () => {
   const { tx, prevout } = signed(p2pk, 1, false);
-  const reject = (scriptPubKey: Uint8Array, reason: RegExp, changed = tx) => {
-    expect(verifySpend(changed, 0, { ...prevout, scriptPubKey }))
-      .toEqual({ ok: false, reason: expect.stringMatching(reason) });
-  };
-  reject(hexToBytes('51020000'), /version/i);
-  reject(hexToBytes('00020000'), /length/i);
-  for (const code of [hexToBytes('51'), concat(push(encodePoint(publicKeyFromPrivate(7n), false)),
-    hexToBytes('ac'))]) {
-    const changed = { ...tx, inputs: [{ ...tx.inputs[0]!, witness: [tx.inputs[0]!.witness[0]!, code] }] };
-    reject(concat(hexToBytes('0020'), sha256(code)), /template|compressed/i, changed);
-  }
-  const legacy = { ...tx, inputs: [{ ...tx.inputs[0]!, scriptSig: push(hexToBytes('51')), witness: [] }] };
-  reject(concat(hexToBytes('a914'), hash160(hexToBytes('51')), hexToBytes('87')), /template/i, legacy);
+  const coin = (scriptPubKey: Uint8Array) => ({ ...prevout, scriptPubKey });
+  expect(verifySpend(tx, 0, coin(hexToBytes('51020000')))).toEqual({ ok: false,
+    reason: 'Script evaluated without error but finished with a false/empty top stack element' });
+  expect(verifySpend(tx, 0, coin(hexToBytes('51020101')))).toEqual({ ok: true });
+  expect(verifySpend(tx, 0, coin(hexToBytes('51020101')), { policy: true })).toEqual({ ok: false,
+    policyOnly: true, reason: 'Witness version reserved for soft-fork upgrades' });
+  expect(verifySpend(tx, 0, coin(hexToBytes('00020000')))).toEqual({ ok: false,
+    reason: 'Script evaluated without error but finished with a false/empty top stack element' });
+  expect(verifySpend(tx, 0, coin(hexToBytes('00020101')))).toEqual({ ok: false,
+    reason: 'Witness program has incorrect length' });
+  const truth = hexToBytes('51');
+  const extra = { ...tx, inputs: [{ ...tx.inputs[0]!, witness: [tx.inputs[0]!.witness[0]!, truth] }] };
+  expect(verifySpend(extra, 0, coin(concat(hexToBytes('0020'), sha256(truth))))).toEqual({ ok: false,
+    reason: 'Stack size must be exactly one after execution' });
+  const code = concat(push(encodePoint(publicKeyFromPrivate(7n), false)), hexToBytes('ac'));
+  const stale = { ...tx, inputs: [{ ...tx.inputs[0]!, witness: [tx.inputs[0]!.witness[0]!, code] }] };
+  expect(verifySpend(stale, 0, coin(concat(hexToBytes('0020'), sha256(code))))).toEqual({ ok: false,
+    reason: 'Script evaluated without error but finished with a false/empty top stack element' });
+  const uncompressed = signed(code, 1, false);
+  expect(verifySpend(uncompressed.tx, 0, uncompressed.prevout)).toEqual({ ok: true });
+  expect(verifySpend(uncompressed.tx, 0, uncompressed.prevout, { policy: true })).toEqual({ ok: false,
+    policyOnly: true, reason: 'Using non-compressed keys in segwit' });
+  const legacy = { ...tx, inputs: [{ ...tx.inputs[0]!, scriptSig: push(truth), witness: [] }] };
+  const redeem = coin(concat(hexToBytes('a914'), hash160(truth), hexToBytes('87')));
+  expect(verifySpend(legacy, 0, redeem)).toEqual({ ok: true });
+  expect(verifySpend(legacy, 0, redeem, { policy: true })).toEqual({ ok: true });
 });

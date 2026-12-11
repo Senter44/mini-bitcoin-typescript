@@ -47,7 +47,7 @@ it('stores state on each branch, not the active chain, and changes only at perio
   expect(tip(fork).segwit).toBe('DEFINED');
 });
 
-it('treats native and wrapped witness programs as anyone-can-spend only with canonical scriptSig', () => {
+it('treats native and wrapped witness programs as anyone-can-spend before witness activation', () => {
   const tx = unsigned(mine(nodeWith()));
   const coin = { value: 5000000000n, scriptPubKey: aliceScript };
   expect(verifySpend(tx, 0, coin, { witness: false })).toEqual({ ok: true });
@@ -55,15 +55,28 @@ it('treats native and wrapped witness programs as anyone-can-spend only with can
   const input = tx.inputs[0]!;
   const changed = (scriptSig: Uint8Array) => ({ ...tx, inputs: [{ ...input, scriptSig }] });
   expect(verifySpend(changed(new Uint8Array([0])), 0, coin,
-    { witness: false }).ok).toBe(false);
+    { witness: false }).ok).toBe(true);
+  expect(verifySpend(changed(new Uint8Array([0])), 0, coin,
+    { witness: false, policy: true })).toEqual({ ok: true });
+  expect(verifySpend(changed(new Uint8Array([0])), 0, coin)).toEqual({ ok: false,
+    reason: 'Witness requires empty scriptSig' });
   const wrapped = { ...coin,
     scriptPubKey: concat(hexToBytes('a914'), hash160(aliceScript), hexToBytes('87')) };
   const push = concat(new Uint8Array([aliceScript.length]), aliceScript);
   expect(verifySpend(changed(push), 0, wrapped, { witness: false }).ok).toBe(true);
   expect(verifySpend(changed(concat(new Uint8Array([0x4c]), push)), 0, wrapped,
-    { witness: false }).ok).toBe(false);
+    { witness: false }).ok).toBe(true);
   expect(verifySpend(changed(concat(new Uint8Array([0]), push)), 0, wrapped,
-    { witness: false }).ok).toBe(false);
+    { witness: false }).ok).toBe(true);
+  expect(verifySpend(changed(concat(new Uint8Array([0x4c]), push)), 0, wrapped,
+    { witness: false, policy: true })).toEqual({ ok: false, policyOnly: true,
+    reason: 'Data push larger than necessary' });
+  expect(verifySpend(changed(concat(new Uint8Array([0]), push)), 0, wrapped,
+    { witness: false, policy: true })).toEqual({ ok: true });
+  for (const prefix of [0x4c, 0]) {
+    expect(verifySpend(changed(concat(new Uint8Array([prefix]), push)), 0, wrapped)).toEqual({ ok: false,
+      reason: 'Witness requires only-redeemscript scriptSig' });
+  }
   const wrongHash = { ...wrapped, scriptPubKey: hexToBytes('a914' + '00'.repeat(20) + '87') };
   expect(verifySpend(changed(push), 0, wrongHash,
     { witness: false }).ok).toBe(false);

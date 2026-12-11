@@ -59,7 +59,8 @@ for (const spend of fixture.spends) {
       const changed = verifySpend(tx, input.index, { ...prevout, value: prevout.value + 1n });
       // BIP 143 commits to the spent amount; legacy signatures intentionally do not.
       expect(changed.ok).toBe(input.prevType === 'p2pkh' || input.prevType === 'p2sh');
-      if (!changed.ok) expect(changed.reason).toMatch(/signature/i);
+      if (!changed.ok) expect(changed.reason)
+        .toBe('Script evaluated without error but finished with a false/empty top stack element');
     });
   }
 }

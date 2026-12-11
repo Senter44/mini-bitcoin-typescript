@@ -1,0 +1,16 @@
+.htlc-card, .htlc-card > *, .script-stepper, .script-sandbox { min-width: 0; max-width: 100%; }
+.htlc-route, .htlc-timeline {
+  display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+.htlc-route h4, .htlc-route > .data-row, .htlc-route > p { grid-column: 1 / -1; }
+.htlc-route > div, .htlc-payment { border: 1px solid var(--line); border-radius: .5rem; padding: .75rem; }
+.htlc-timeline { padding-left: 1.5rem; }
+.htlc-tries, .script-stack, .script-assembly, .htlc-card p, .htlc-card details { overflow-wrap: anywhere; }
+.script-stack { font-family: monospace; padding-left: 1.5rem; }
+.script-current { background: var(--accent); color: var(--navy); font-weight: bold; }
+.script-assembly span { display: inline; line-height: 2; }
+.script-sandbox label, .script-sandbox textarea { display: block; width: 100%; box-sizing: border-box; }
+.script-sandbox textarea { resize: vertical; margin-bottom: .75rem; font-family: monospace; }
+.htlc-card select { max-width: 100%; min-width: 0; }
+.htlc-card .actions { flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .htlc-card * { animation: none; transition: none; } }

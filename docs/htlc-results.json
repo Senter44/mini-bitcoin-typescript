@@ -1,0 +1,138 @@
+{
+  "hexEncoding":
+    "Hex strings over 99 characters use arrays of consecutive chunks; join with empty text.",
+  "people":
+    {"alice":"bcrt1qqcwkc6u8c9e4nt0d4ejerv2vrmfqrgg4nsvzct","bob":
+    "bcrt1q0y69qs5ahxmvmgryhfcda8tstd0vyxwzgyw7kt","carol":"bcrt1q6kq3hcwsqr0eek8ppkfqnhq39pjfy0gujh5npn",
+    "miner":"bcrt1qkcshhtz4xvtnp02n8dquytqnlf82h9e8tlatxy","mallory":
+    "bcrt1quutgzuld07gshg8zuh23vm9gc2q6ga77f8wlnm"},
+  "htlcs":
+    {"AB1":{"secretHex":"c00e0af9078fef2236a7144f5e72de33bb18113157db898db0b401f5a39c3db9","hash":
+    "4318dd3033a132fedd2b20ffdff0f817ad20ddcef9274e895cdae494c938e378","script":[
+    "63a8204318dd3033a132fedd2b20ffdff0f817ad20ddcef9274e895cdae494c938e3788876a91479",
+    "3450429db9b6cda064ba70de9d705b5ec219c2670178b17576a914061d6c6b87c17359adedae6591",
+    "b14c1ed201a1156888ac"],"scriptLength":90,"address":
+    "bcrt1qrkd5gc6shsyph3r6rus8r0fk5t0rxp7haqhagy52lze6rp7yfnkqcayt3j","expiry":120,"amount":"100000",
+    "receiver":"bob","sender":"alice"},"BC1":{"secretHex":
+    "c00e0af9078fef2236a7144f5e72de33bb18113157db898db0b401f5a39c3db9","hash":
+    "4318dd3033a132fedd2b20ffdff0f817ad20ddcef9274e895cdae494c938e378","script":[
+    "63a8204318dd3033a132fedd2b20ffdff0f817ad20ddcef9274e895cdae494c938e3788876a914d5",
+    "811be1d000df9cd8e10d9209dc112864923d1c670170b17576a914793450429db9b6cda064ba70de",
+    "9d705b5ec219c26888ac"],"scriptLength":90,"address":
+    "bcrt1q5ddnzw3r85gfx2sdr8dgmvsh76hacs4s0c73tmvxqg5567p475ussdwwta","expiry":112,"amount":"99000",
+    "receiver":"carol","sender":"bob"},"AB2":{"secretHex":
+    "8ea663854fbfaccc95ad32c44cb1594d1db9005fee3ae8d7d94971d8ef1b8eb8","hash":
+    "b1b7b976bf4a2330fe60735b743dc97f20c243e2cacbc22ce8490ccd1dcd9d86","script":[
+    "63a820b1b7b976bf4a2330fe60735b743dc97f20c243e2cacbc22ce8490ccd1dcd9d868876a91479",
+    "3450429db9b6cda064ba70de9d705b5ec219c2670174b17576a914061d6c6b87c17359adedae6591",
+    "b14c1ed201a1156888ac"],"scriptLength":90,"address":
+    "bcrt1quu5k4hl298vx0ax8snnkwjtmg9lqmhxdwlcr76wn34klx2kq73tsm0pmrw","expiry":116,"amount":"50000",
+    "receiver":"bob","sender":"alice"},"BC2":{"secretHex":
+    "8ea663854fbfaccc95ad32c44cb1594d1db9005fee3ae8d7d94971d8ef1b8eb8","hash":
+    "b1b7b976bf4a2330fe60735b743dc97f20c243e2cacbc22ce8490ccd1dcd9d86","script":[
+    "63a820b1b7b976bf4a2330fe60735b743dc97f20c243e2cacbc22ce8490ccd1dcd9d868876a914d5",
+    "811be1d000df9cd8e10d9209dc112864923d1c67016fb17576a914793450429db9b6cda064ba70de",
+    "9d705b5ec219c26888ac"],"scriptLength":90,"address":
+    "bcrt1qsrsmq3dwr7z9tx2yp9pgzzpxcrss529kz9kcs060snzgv68nxdqs83wf0p","expiry":111,"amount":"49500",
+    "receiver":"carol","sender":"bob"}},
+  "paymentColumns":
+    ["name","txid","vsize","weight","fee","rate","outputs","witness"],
+  "payments": [
+    ["funding","e2b8e665d0716b5dfc704e92382772664c57c067f1fc011d54256dec79cf1d94",234,933,"2340","10.00",[
+    "200000","200000","200000","200000","4999197660"],[71,33]],
+    ["Alice locks AB1","7339233b17615408a54324ce5825d2356973708fec9206a1c01a71012f3b7275",153,609,"1600",
+    "10.46",["100000","98400"],[71,33]],
+    ["Bob locks BC1","e9e7179373acad48512fb81fb46d7a2311998999e3a775979c3ebb79d5e538af",153,609,"1600",
+    "10.46",["99000","99400"],[71,33]],
+    ["Carol claims BC1","02a9bea595b0f9f403e643fa2714d8dcddb92ff8d8d3b467311407e53f4b3612",141,563,"1500",
+    "10.64",["97500"],[71,33,32,1,90]],
+    ["Bob claims AB1","2f78febef233026cc3d4db5e39bc2c1aea13e92ab48a0dddf19cfbad47835274",141,564,"1500",
+    "10.64",["98500"],[72,33,32,1,90]],
+    ["Alice locks AB2","90d1a99d5bf0c42a754ad35ba36e7edf00c7e7bb4d5804c9bbe06cf017d0da00",153,609,"1600",
+    "10.46",["50000","148400"],[71,33]],
+    ["Bob locks BC2","caaf9a7796be258dcacacc63688fb09b9caec5c71504e65828af86f3466ec66c",153,609,"1600",
+    "10.46",["49500","148900"],[71,33]],
+    ["Bob refunds BC2","a2ee762ae49e24852cdd8d5eaeab662ce2f0a3a572ce2389a86495037362d519",133,529,"1500",
+    "11.28",["48000"],[71,33,0,90]],
+    ["Alice refunds AB2","2c8b6b85e0bcc315c0b0fdced3d3588a2c1d294e1f86844b1d44f9fa4135ae1e",133,530,"1500",
+    "11.28",["48500"],[72,33,0,90]]
+  ],
+  "blockColumns":
+    ["height","txids12","fees","label"],
+  "blocks": [
+    [101,["e2b8e665d071"],"2340","funding"],
+    [102,["7339233b1761"],"1600","Alice locks 100,000 for Bob"],
+    [103,["e9e7179373ac"],"1600","Bob locks 99,000 for Carol"],
+    [104,["02a9bea595b0"],"1500","Carol reveals the secret"],
+    [105,["2f78febef233"],"1500","Bob uses the same secret"],
+    [106,["90d1a99d5bf0"],"1600","Alice locks 50,000 for Bob"],
+    [107,["caaf9a7796be"],"1600","Bob locks 49,500 for Carol"],
+    [108,[],"0","Carol is offline"],
+    [109,[],"0","Carol is offline"],
+    [110,[],"0","Carol is offline"],
+    [111,[],"0","Carol is offline"],
+    [112,["a2ee762ae49e"],"1500","Bob takes back 49,500"],
+    [113,[],"0","waiting for 116"],
+    [114,[],"0","waiting for 116"],
+    [115,[],"0","waiting for 116"],
+    [116,[],"0","waiting for 116"],
+    [117,["2c8b6b85e0bc"],"1500","Alice takes back 50,000"]
+  ],
+  "tryColumns":
+    ["label","height","code","reason","detail","txid","vsize","weight","fee"],
+  "tries": [
+    ["Wrong secret",103,"script-verify-failed","Input 0 failed script verification.",
+    "Script failed an OP_EQUALVERIFY operation",
+    "02a9bea595b0f9f403e643fa2714d8dcddb92ff8d8d3b467311407e53f4b3612",141,563,"1500"],
+    ["Refund now (lock time 103)",103,"script-verify-failed","Input 0 failed script verification.",
+    "Locktime requirement not satisfied","a9199d8273d1aab265c9b2bb644584a6b068612db8be6db183741ab689fb7490",
+    133,530,"1500"],
+    ["Refund dated 112",103,"non-final","The absolute lock has not passed for the next block.",null,
+    "a7569c64291dff9286ca7f7759691c25040aed5c21adbfbf6d5b7caef559436a",133,530,"1500"],
+    ["Branch flag 2 instead of 1",103,"non-mandatory-script-verify-flag",
+    "Input 0 breaks a relay rule, not a consensus rule.","OP_IF/NOTIF argument must be minimal",
+    "02a9bea595b0f9f403e643fa2714d8dcddb92ff8d8d3b467311407e53f4b3612",141,563,"1500"],
+    ["A miner mines the flag-2 claim",103,"accepted","Accepted on a disposable snapshot.",null,
+    "02a9bea595b0f9f403e643fa2714d8dcddb92ff8d8d3b467311407e53f4b3612",141,563,"1500"],
+    ["One extra witness item",103,"script-verify-failed","Input 0 failed script verification.",
+    "Stack size must be exactly one after execution",
+    "02a9bea595b0f9f403e643fa2714d8dcddb92ff8d8d3b467311407e53f4b3612",142,565,"1500"],
+    ["Mallory copies the secret, pays 5,000 sats",103,"script-verify-failed",
+    "Input 0 failed script verification.","Script failed an OP_EQUALVERIFY operation",
+    "7266192cb0cd3c1ac4278580303f4350d4b2521ef3bdb6150e499ed8bd41a497",141,563,"5000"],
+    ["Refund dated 111, one block early",110,"non-final",
+    "The absolute lock has not passed for the next block.",null,
+    "a2ee762ae49e24852cdd8d5eaeab662ce2f0a3a572ce2389a86495037362d519",133,529,"1500"],
+    ["Carol claims late, before Bob refunds",111,"accepted","Accepted on a disposable snapshot.",null,
+    "94424af30ffe3310eaf905e376395a12e93f0bfbb9e47db2f89193b06db43206",141,563,"1500"],
+    ["Carol claims after the refund",112,"bad-txns-inputs-missingorspent",
+    "An input coin is missing or spent.",null,
+    "94424af30ffe3310eaf905e376395a12e93f0bfbb9e47db2f89193b06db43206",141,563,"1500"],
+    ["Alice refunds now (lock time 112)",112,"script-verify-failed","Input 0 failed script verification.",
+    "Locktime requirement not satisfied","047261917e9bcdae22e46bcc91ea487a7186046e2e783d58dc38b3961441fed9",
+    133,529,"1500"],
+    ["Alice uses a final sequence",112,"script-verify-failed","Input 0 failed script verification.",
+    "Locktime requirement not satisfied","24b6c5bd9b98f31e01f21425aab7ca975b17db0d5a711ea0a18048e75ca45f26",
+    133,530,"1500"]
+  ],
+  "final":
+    {"height":117,"tipHash":"0048949eec7a782ddd79d608159126488b6aa9642419a3ae6af9c32714819955","balances":{
+    "alice":"295300","bob":"394800","carol":"97500","mallory":"0"}},
+  "trace":
+    {"claim":{"tx":"Carol claims BC1","witness":[[
+    "30440220329c0759a0feb93b545dd153da9999069d87d4fa54c3e2c4743fe168977e3eed02200844",
+    "4b8d5f49a8d28f3b9db48b1577a38f4bb609e0984d5d997aa6e6b32aef9301"],
+    "036167ac86469ab18a9ac95e22f7bb3e5ff8d3e89c922fbf351cc5dc6737ee97cf",
+    "c00e0af9078fef2236a7144f5e72de33bb18113157db898db0b401f5a39c3db9","01",[
+    "63a8204318dd3033a132fedd2b20ffdff0f817ad20ddcef9274e895cdae494c938e3788876a914d5",
+    "811be1d000df9cd8e10d9209dc112864923d1c670170b17576a914793450429db9b6cda064ba70de",
+    "9d705b5ec219c26888ac"]],"steps":17,"skipped":[8,9,10,11,12,13,14],"stackSizes":[3,3,4,2,3,3,4,4,4,4,4,4
+    ,4,4,4,2,1],"finalStack":["01"]},"refund":{"tx":"Bob refunds BC2","witness":[[
+    "3044022068b5781cc1fbd2a447527f1083e0bf515f1146f19211247892cc1b7d88a4fc12022036f6",
+    "3f20a84af819295f3a48724dfbca0ca3d135d7569809969b004528f635d401"],
+    "03c3291997b3c5971990dab10b3e1acb9d74b79284a3fe79d856ea66a5b1384b48","",[
+    "63a820b1b7b976bf4a2330fe60735b743dc97f20c243e2cacbc22ce8490ccd1dcd9d868876a914d5",
+    "811be1d000df9cd8e10d9209dc112864923d1c67016fb17576a914793450429db9b6cda064ba70de",
+    "9d705b5ec219c26888ac"]],"steps":17,"skipped":[1,2,3,4,5,6,7],"stackSizes":[2,2,2,2,2,2,2,2,3,3,2,3,3,4,
+    4,2,1],"finalStack":["01"]}}
+}

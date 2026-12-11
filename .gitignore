@@ -4,3 +4,4 @@ coverage/
 .play/
 dist/
 docs/*-codex-log.txt
+.core-ref/

@@ -1,4 +1,5 @@
 import { pureSha256 } from '../src/hashes/sha256.js';
+import { pureSha1 } from '../src/hashes/sha1.js';
 import { pureRipemd160 } from '../src/hashes/ripemd160.js';
 import { pureHmacSha256 } from '../src/hashes/hmac.js';
 
@@ -44,6 +45,7 @@ function stream(hash: (bytes: Uint8Array) => Uint8Array): Digest {
 }
 
 export function createHash(algorithm: string): Digest {
+  if (algorithm === 'sha1') return stream(pureSha1);
   if (algorithm === 'sha256')
     return stream(pureSha256);
 

@@ -18,15 +18,17 @@ function rejects(tx: Transaction, index: number, prevout: TxOutput, reason: RegE
 it('rejects swapped, removed and malformed witness stacks', () => {
   const { tx, index, prevout } = sample('v0_p2wsh');
   const witness = tx.inputs[index]!.witness;
-  rejects(edit(tx, index, { witness: tx.inputs[1]!.witness }), index, prevout, /sha256/i);
-  rejects(edit(tx, index, { witness: [] }), index, prevout, /missing witness/i);
+  rejects(edit(tx, index, { witness: tx.inputs[1]!.witness }), index, prevout,
+    /Witness program hash mismatch/i);
+  rejects(edit(tx, index, { witness: [] }), index, prevout, /Witness program was passed an empty witness/i);
   const reversed = [witness[0]!, witness[2]!, witness[1]!, witness[3]!];
-  rejects(edit(tx, index, { witness: reversed }), index, prevout, /signature.*order/i);
-  rejects(edit(tx, index, { witness: witness.slice(1) }), index, prevout, /signature/i);
+  rejects(edit(tx, index, { witness: reversed }), index, prevout, /false.*empty top stack element/i);
+  rejects(edit(tx, index, { witness: witness.slice(1) }), index, prevout, /current stack size/i);
   const dummy = [new Uint8Array([1]), ...witness.slice(1)];
   rejects(edit(tx, index, { witness: dummy }), index, prevout, /dummy/i);
   const script = witness.at(-1)!.slice(); script[5] = script[5]! ^ 1;
-  rejects(edit(tx, index, { witness: [...witness.slice(0, -1), script] }), index, prevout, /sha256/i);
+  rejects(edit(tx, index, { witness: [...witness.slice(0, -1), script] }), index, prevout,
+    /Witness program hash mismatch/i);
   rejects(edit(tx, index, { scriptSig: hexToBytes('00') }), index, prevout, /scriptSig/i);
 });
 
@@ -35,11 +37,11 @@ it('rejects wrong redeem scripts and noncanonical wrapped witness scriptSigs', (
     const { tx, index, prevout } = sample(type);
     const script = tx.inputs[index]!.scriptSig.slice();
     script[script.length - 2] = script[script.length - 2]! ^ 1;
-    rejects(edit(tx, index, { scriptSig: script }), index, prevout, /redeemScript/i);
+    rejects(edit(tx, index, { scriptSig: script }), index, prevout, /false.*empty top stack element/i);
     if (type === 'p2sh') continue;
     const original = tx.inputs[index]!.scriptSig;
     for (const scriptSig of [concat(hexToBytes('00'), original), concat(hexToBytes('4c'), original)]) {
-      rejects(edit(tx, index, { scriptSig }), index, prevout, /exactly one/i);
+      rejects(edit(tx, index, { scriptSig }), index, prevout, /only-redeemscript/i);
     }
   }
 });
@@ -47,17 +49,18 @@ it('rejects wrong redeem scripts and noncanonical wrapped witness scriptSigs', (
 it('rejects legacy witnesses, wrong P2WPKH keys and missing signatures', () => {
   for (const type of ['p2pkh', 'p2sh']) {
     const { tx, index, prevout } = sample(type);
-    rejects(edit(tx, index, { witness: [hexToBytes('01')] }), index, prevout, /unexpected witness/i);
+    rejects(edit(tx, index, { witness: [hexToBytes('01')] }), index, prevout,
+      /Witness provided for non-witness script/i);
   }
   const { tx, index, prevout } = sample('v0_p2wpkh');
   const sig = tx.inputs[index]!.witness[0]!;
   rejects(edit(tx, index, { witness: [sig, encodePoint(publicKeyFromPrivate(1n), false)] }),
-    index, prevout, /compressed/i);
+    index, prevout, /OP_EQUALVERIFY/i);
   rejects(edit(tx, index, { witness: [sig, encodePoint(publicKeyFromPrivate(1n))] }),
-    index, prevout, /hash160/i);
-  rejects(edit(tx, index, { witness: [sig] }), index, prevout, /stack/i);
+    index, prevout, /OP_EQUALVERIFY/i);
+  rejects(edit(tx, index, { witness: [sig] }), index, prevout, /Witness program hash mismatch/i);
   rejects(edit(tx, index, { witness: [new Uint8Array(), tx.inputs[index]!.witness[1]!] }),
-    index, prevout, /missing signature/i);
+    index, prevout, /false.*empty top stack element/i);
   for (const i of [-1, 0.5, NaN, tx.inputs.length]) rejects(tx, i, prevout, /index/i);
 });
 
@@ -132,7 +135,7 @@ it('enforces legacy multisig NULLDUMMY, count and order', () => {
   rejects(edit(tx, index, { scriptSig: concat(hexToBytes('0101'), push(a), push(b), push(redeem)) }),
     index, prevout, /dummy/i);
   rejects(edit(tx, index, { scriptSig: concat(hexToBytes('00'), push(b), push(a), push(redeem)) }),
-    index, prevout, /signature/i);
+    index, prevout, /false.*empty top stack element/i);
   rejects(edit(tx, index, { scriptSig: concat(hexToBytes('00'), push(a), push(redeem)) }),
-    index, prevout, /signature/i);
+    index, prevout, /current stack size/i);
 });

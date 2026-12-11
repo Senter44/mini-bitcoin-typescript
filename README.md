@@ -26,6 +26,7 @@
 | 10 | Difficulty and time: retargeting, timestamp rules, time-warp attack | Core's retarget formula and compact rounding, two real mainnet retargets, full difficulty story test |
 | 11 | Taproot: Schnorr signatures, bc1p addresses, key and script paths | all 19 BIP 340 vectors, BIP 341's 7 trees and 7 key-path signatures, two mainnet Taproot spends from block 709,635, full Taproot story test |
 | 12 | Fee bumps and time locks: RBF, nLockTime, BIP 68, CLTV, CSV | 59 Core CLTV/CSV test rows, 11 real lock times in blocks 482,683 and 620,394, full fee-bump and time-lock story test |
+| 13 | Script engine and HTLCs: Core's interpreter, relay rules, hash-time-locked payments | all 1,284 Core script test rows, 500 Core signature-hash vectors, full HTLC route story test |
 
 ## Finish line
 Public repo, milestones 1–5 green in CI, README with a diagram of "bytes → transaction → signature check",
@@ -42,11 +43,14 @@ links to your bitcoin-ecc pages for the math.
 
 ## Status
 
-Milestones 1-12 are implemented. Full replace-by-fee lets a higher-fee payment replace pending conflicts.
-Absolute and relative locks apply in both the mempool and blocks; two Taproot leaf shapes enforce
-CLTV and CSV before checking signatures. The deterministic story ends at height 126.
+Milestones 1-13 are implemented. A general Script engine verifies legacy, P2SH, SegWit v0 and tapscript
+spends. It is translated from Bitcoin Core v32.1; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Blocks enforce consensus flags; the mempool additionally enforces relay flags and rechecks failures
+under block flags. Alice routes an HTLC through Bob to Carol, then both refund an offline payment.
+Full replace-by-fee lets a higher-fee payment replace pending conflicts. Absolute and relative locks
+apply in both the mempool and blocks; the earlier time-lock story still ends at height 126.
 Taproot adds BIP 340 Schnorr signatures, BIP 341 key tweaking,
-bech32m addresses, key-path spending and two BIP 342 script templates. One deterministic address hides
+bech32m addresses, key-path spending and BIP 342 script execution. One deterministic address hides
 Alice's key path, a backup key, and a Carol + Dave leaf; all three paths are mined and verified.
 The difficulty simulation follows changing hashrate, bounded retargets,
 timestamp rules and a time-warp attack rejected by a second node with testnet4's BIP 94 fix.
@@ -61,7 +65,7 @@ Base58Check addresses, WIF private-key formats, and Bech32/Bech32m witness addre
 are also available in the offline playground.
 The offline browser lab explores keys, signatures, addresses,
 transaction tampering, block headers, merkle trees, and toy mining using the real
-library with handwritten SHA-256, RIPEMD-160, and HMAC-SHA256 browser adapters.
+library with handwritten SHA-1, SHA-256, RIPEMD-160, and HMAC-SHA256 browser adapters.
 Batch 1 provides handwritten BigInt secp256k1,
 SEC1 keys, RFC 6979 deterministic ECDSA, and strict DER encoding. Batch 2 adds
 legacy transaction/block parsing, canonical CompactSize, hashing, merkle trees,
@@ -76,16 +80,16 @@ Tests check mainnet blocks 0, 170, 100000, and 100002 against saved API values,
 round-trip every transaction's bytes, and verify all eight spending inputs
 (one P2PK and seven P2PKH). Fixture provenance is recorded in `test/fixtures/`.
 Batch-1 tests retain the fixed signature vector and 200 reproducible comparisons
-against the test-only noble library. All fixture signatures work with the strict
-DER decoder; no historic lax decoder is needed. High-s signatures remain valid.
+against the test-only noble library. The interpreter uses Core's lax DER parser when strict flags
+are absent; the public DER/SEC1 decoders remain strict. High-s signatures are valid without LOW_S.
 
 This educational implementation is not constant-time and must not be used with
 real keys. It is not a full consensus validator: input verification checks a
-supplied previous transaction, not whether its output is unspent. General script execution,
-and OP_CODESEPARATOR execution are unsupported. Legacy inputs support only
-SIGHASH_ALL; witness v0 supports ALL, NONE and SINGLE, with or without ANYONECANPAY.
+supplied previous transaction, not whether its output is unspent. Legacy and witness v0 support
+every 32-bit hash type with Core's ALL/NONE/SINGLE/ANYONECANPAY semantics, including the legacy
+SINGLE bug. OP_CODESEPARATOR and legacy FindAndDelete follow Core's script-code rules.
 The low-level BIP 143 API accepts a caller-prepared scriptCode (no length prefix).
-P2WSH verification supports multisig and P2PK scripts and requires compressed witness keys.
+Uncompressed witness keys are valid in blocks and refused by relay policy.
 Witness address encoding/decoding
 supports versions 0-16. Taproot verification supports all seven hash types, annexes and Merkle proofs;
 the simulation wallet signs DEFAULT only. Taproot needs every input's spent output in input order.
@@ -111,6 +115,7 @@ npm run play -- upgrade             # miner voting, SegWit activation, soft fork
 npm run play -- difficulty          # retargets, two clocks, miner departures and a time-warp attack
 npm run play -- taproot             # one address, three spending paths, seven rejected cheats
 npm run play -- timelocks           # fee bump, post-dated cheque, date lock, backup and heir vault
+npm run play -- htlc                # secret-locked route, script stepper data, policy and refunds
 npm run play -- mine 20             # mine a toy block; each extra zero bit doubles the time
 npm run repl                        # a Node prompt with every function loaded
 ```
@@ -168,6 +173,26 @@ The model uses 1 sat/vB for both minimum and incremental relay fees (Core v30+ u
 Replacement compares complete cumulative fee diagrams using weight units and exact BigInt products.
 CLTV, CSV, BIP 68 and BIP 113 are always active here; their 2015–2016 activation is not replayed.
 
+Experiment 12, **Scripts and HTLCs**, shares `htlcSteps()` with the CLI and tests. Setup yields after
+each block. Back and Next show the route, amounts, shared hash, expiries and disposable-snapshot tries.
+The stepper replays the engine's actual opcode traces, including skipped branches and failing checks.
+The sandbox runs separate unlocking and locking scripts under block or relay rules, without usable
+signatures or lock checks. Each text box is limited to 10,000 characters. The trace lists at most
+300 steps and the top 8 stack items of each; items over 24 bytes are shortened.
+Carol reveals the first secret in block 104; Bob reads that block's witness and claims in block 105.
+For the offline route, Bob refunds in block 112 before Alice in block 117. Expiries shrink so Bob
+has blocks 112–116 to use a last-minute secret before Alice can refund. Claims remain possible
+after expiry until the coin is spent. Lock fees are 1,600 sats and claim/refund fees are 1,500 sats.
+The 1,000-sat routing spread is before these on-chain fees.
+Measured results are in [docs/htlc-results.json](docs/htlc-results.json); long script/witness hex is
+split into consecutive chunks there. Tests compare the complete bytes against the unchanged fixture.
+
+The mempool keeps Core v28/v29's pair: `script-verify-failed` for a consensus failure, or
+`non-mandatory-script-verify-flag` for a relay-only failure. Its detail is Core's exact error text.
+Core v30+ merged these into `mempool-script-verify-flag-failed`; that single code is not modelled.
+Unknown witness and Taproot leaf versions are consensus-valid but discouraged by relay policy;
+native v1/32 alone invokes Taproot, and native pay-to-anchor is supported.
+
 ### Simulation limits and next work
 
 Experiment 08, **Upgrade the rules**, shares `upgradeSteps()` with the CLI and tests.
@@ -197,22 +222,18 @@ This intentionally replays 2016–2017 software. Today's Core buries SegWit at a
 - No mempool size limits, eviction or fee estimation; wallet coin selection is largest-first only.
 - No sigop-adjusted sizes: fees, rates and replacements use plain weight and vsize.
 - No replacements during reorg rebuilds: returned payments conflicting with pending ones are dropped.
-- No timelocks in P2WSH, P2SH, legacy scripts or OP_IF branches such as Lightning scripts.
-  Only two Taproot lock leaf shapes are supported, using minimal number pushes (Core accepts others).
 - No wallet anti-fee-sniping (setting nLockTime to the current height); real block fixtures demonstrate it.
-- No sigop limits or scripts beyond the templates supported by `verifySpend`.
+- No signature-operation counting or block sigop limit.
+- No Core script/signature caches or parallel script checks.
+- No additional standard-output, scriptSig-size/push-only relay, per-type witness-size, or new-type dust rules.
+- No Lightning channels, onion routing, penalty transactions or invoices: only the HTLC script is demonstrated.
+- No historical P2SH or BIP 66 activation heights. BIP 147 NULLDUMMY follows SegWit activation in the
+  upgrade story; it is always active in the other stories, matching their current-rule setup.
 - No BIP 148 (UASF) or BIP 91; the scenario shows only miner voting.
 - No old-node warnings about unknown version bits.
 - No MuSig2, FROST or other key combining; the key path belongs to one person.
 - No unspendable NUMS internal key for script-only outputs.
-- No general tapscript interpreter: single x-only CHECKSIG, m-of-n CHECKSIGADD/NUMEQUAL,
-  and a minimal number followed by CLTV or CSV, DROP, and single-key CHECKSIG.
-  No OP_SUCCESSx, hash locks or OP_CODESEPARATOR; CHECKMULTISIG is disabled in tapscript.
-- No validation-weight budget or other tapscript resource limits. The budget cannot run out for these
-  templates: every nonempty signature adds at least 65 witness bytes but costs only 50 budget units.
-- Unknown leaf/witness versions and P2SH-wrapped v1 are rejected, rather than accepted as
-  anyone-can-spend as Core permits. Taproot applies only to native v1 programs of exactly 32 bytes.
-- No pay-to-anchor outputs; no wallet signing with hash types other than DEFAULT.
+- No Taproot wallet signing with hash types other than DEFAULT; the verifier supports all seven types.
 - No Taproot PSBT fields (BIP 371), BIP 86 key derivation, descriptors or batch verification.
 - No replay of Taproot's 2021 Speedy Trial activation; experiment 08 already demonstrates BIP 9 voting.
 - No replay protection (SIGHASH_FORKID) or other Bitcoin Cash rules beyond the modelled fork-block size
@@ -247,7 +268,7 @@ their witness commitments, and all 89 fixture inputs, including legacy P2SH in a
 raw tx bytes --> transaction + previous output's script
                             |
                             v
-                 SIGHASH_ALL serialization --> hash256 --> ECDSA verify
+                 Script execution --> signature hash --> ECDSA / Schnorr verify
                                                             ^
                                                DER signature + SEC1 key
 
