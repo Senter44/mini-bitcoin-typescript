@@ -1,15 +1,15 @@
-# 04 · Mini Bitcoin in TypeScript
+# Mini Bitcoin in TypeScript
 
-**One line:** parse real Bitcoin blocks and verify real transactions' signatures with *your own* elliptic-curve code.
+Bitcoin's main rules, written from scratch in TypeScript to learn how they really work: elliptic-curve
+keys, signatures, transactions, blocks, mining, SegWit, Taproot, time locks and Bitcoin Core's Script
+engine. Each part is checked against Bitcoin Core's own test files, published BIP vectors or real
+mainnet data.
 
-## Why it fits you
-- Three interests in one repo: crypto (Cryp-space), ECC math (the bitcoin-ecc series), backend engineering.
-- Best match for the **fintech** job track: interviewers can ask about it for an hour.
-- Learning, not investing — fits your rule of no investment plan.
+**Try it:** the [browser playground](https://senter44.github.io/mini-bitcoin-typescript/) runs entirely
+in your browser. On your own machine, `npm run play` gives the command-line tour.
 
-## Builds on
-- `learning-workspace/docs/bitcoin-ecc/` — 02-curve, 03-point-addition, 04-private-to-public, 06-signatures, 11-mining-difficulty
-- `Cryp-space/` — data-pipeline habits (tests, provenance); market context only
+> **Learning project only.** The crypto is hand-written and not constant-time. Never use it with real
+> keys or real money.
 
 ## Milestones
 | # | Milestone | Proof it works |
@@ -28,18 +28,17 @@
 | 12 | Fee bumps and time locks: RBF, nLockTime, BIP 68, CLTV, CSV | 59 Core CLTV/CSV test rows, 11 real lock times in blocks 482,683 and 620,394, full fee-bump and time-lock story test |
 | 13 | Script engine and HTLCs: Core's interpreter, relay rules, hash-time-locked payments | all 1,284 Core script test rows, 500 Core signature-hash vectors, full HTLC route story test |
 
-## Finish line
-Public repo, milestones 1–5 green in CI, README with a diagram of "bytes → transaction → signature check",
-links to your bitcoin-ecc pages for the math.
+All 13 milestones on one page: [docs/milestones-summary.md](docs/milestones-summary.md).
 
-## First steps
-1. New repo, TypeScript + Vitest. Write the secp256k1 test vectors first.
-2. Implement field math and point addition; then scalar multiplication.
-3. Only then move to bytes and real transactions.
+## How it was built
 
-## Risks
-- Hand-written crypto is for learning only — say so in the README, never use it for real keys.
-- Transaction signature hashing is the tricky part; budget extra time for milestone 4.
+The repository owner chose each milestone and approved every commit. For each milestone:
+
+1. A written brief set the scope, the proof and the rules ([`docs/*-brief.md`](docs/)).
+2. OpenAI Codex wrote the code and tests from the brief (`docs/*-codex-report.md`).
+3. Claude reviewed the result and fixed what it found; each review lists its checks (`docs/*-review.md`).
+
+Bitcoin Core code translated in milestone 13 is credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Status
 
@@ -119,6 +118,9 @@ npm run play -- htlc                # secret-locked route, script stepper data, 
 npm run play -- mine 20             # mine a toy block; each extra zero bit doubles the time
 npm run repl                        # a Node prompt with every function loaded
 ```
+
+The [live playground](https://senter44.github.io/mini-bitcoin-typescript/) is rebuilt from `main` by
+GitHub Actions, only after typechecking and the full test suite pass.
 
 In the REPL, try `tour()`, `mine(18)`, `showKeys('any words')`, or the library directly:
 `verify(sign(sha256(text('hi')), 7n), sha256(text('hi')), publicKeyFromPrivate(7n))`.
@@ -265,17 +267,36 @@ their witness commitments, and all 89 fixture inputs, including legacy P2SH in a
 ## How it works
 
 ```text
-raw tx bytes --> transaction + previous output's script
-                            |
-                            v
-                 Script execution --> signature hash --> ECDSA / Schnorr verify
-                                                            ^
-                                               DER signature + SEC1 key
+raw tx bytes --> parseTransaction --> inputs, outputs, witness
+                                          |
+              each input + the previous output it spends (scriptPubKey and amount)
+                                          |
+        +---------------------------------+---------------------------------+
+        |                                 |                                 |
+  legacy and P2SH                  SegWit v0                         Taproot (witness v1)
+  scriptSig + scriptPubKey         witness, P2WPKH / P2WSH           key path or tapscript leaf
+  legacy signature hash            BIP 143 signature hash            BIP 341 signature hash
+        |                                 |                                 |
+        +---------------------------------+---------------------------------+
+                                          |
+                 Script engine (Bitcoin Core v32.1 rules, consensus or relay flags)
+                                          |
+                  ECDSA on secp256k1 (DER signature, SEC1 key)  or  Schnorr (BIP 340)
+                                          |
+                               valid, or Core's error name
 
 block bytes --> 80-byte header --> hash256 --> hash <= target(bits)?
          |
-         +--> transactions --> raw tx hashes --> merkle root == header root?
+         +--> txids  --> merkle root  == header's merkle root?
+         +--> wtxids --> witness root == commitment in the coinbase?
 ```
+
+**Why SegWit exists.** Before SegWit, anyone relaying a transaction could change its signature
+bytes slightly without breaking it. That changed its txid, which broke chains of unconfirmed payments.
+SegWit moves signatures into a separate witness that the txid does not cover, and BIP 143 signatures
+also sign the amount being spent, so a signer always knows the fee. Old nodes still accept SegWit
+blocks: to them the new outputs look like anyone can spend them, so the change was a soft fork.
+Witness bytes count less towards the block limit (weight), which also gave blocks more room.
 
 `parseTransaction(bytes, offset)` returns `{ tx, next }`; `parseHeader` returns
 `{ header, next }`; `parseBlock` returns `{ header, transactions }` and rejects
@@ -292,6 +313,7 @@ target limit. ECDSA receives the sighash digest unchanged, reads it big-endian,
 and does not hash it again. DER decoding excludes the trailing hash-type byte.
 `verify` accepts high-s; `isLowS` supplies an optional policy check.
 
-For the math, see [private key to public key](../../learning-workspace/docs/bitcoin-ecc/04-private-to-public.html),
-[ECDSA signatures](../../learning-workspace/docs/bitcoin-ecc/06-signatures.html),
-and [mining difficulty](../../learning-workspace/docs/bitcoin-ecc/11-mining-difficulty.html).
+For the math, see the learning notes on
+[private key to public key](https://senter44.github.io/learning-notes/bitcoin-ecc/04-private-to-public.html),
+[ECDSA signatures](https://senter44.github.io/learning-notes/bitcoin-ecc/06-signatures.html)
+and [mining difficulty](https://senter44.github.io/learning-notes/bitcoin-ecc/11-mining-difficulty.html).
